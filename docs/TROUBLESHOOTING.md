@@ -9,16 +9,14 @@ Common issues and solutions for `@atrim/instrumentation`.
 Verify your collector endpoint is correct:
 
 ```typescript
-// Local collector
 await initializeInstrumentation({
-  otlp: { endpoint: 'http://localhost:4318' }
-})
-
-// Atrim demo instance
-await initializeInstrumentation({
-  otlp: { endpoint: 'http://localhost:4318' }
+  serviceName: 'my-app',
+  otlpEndpoint: 'http://localhost:4318/v1/traces'
 })
 ```
+
+Without `otlpEndpoint`, the endpoint comes from `import.meta.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT`
+(Vite), then `window.OTEL_EXPORTER_OTLP_ENDPOINT`, then `http://localhost:4318/v1/traces`.
 
 ### Verify Collector is Running
 
@@ -37,7 +35,8 @@ curl http://localhost:4318/v1/traces -d '{}'
 
 ```typescript
 await initializeInstrumentation({
-  configPath: './instrumentation.yaml'  // Set logging: 'on' in YAML
+  serviceName: 'my-app',
+  configPath: '/instrumentation.yaml'  // Set logging: 'on' in YAML
 })
 ```
 
@@ -253,25 +252,6 @@ ignore_patterns:
   - pattern: "^health\\."
   - pattern: "^metrics\\."
   - pattern: "^internal\\."
-  - pattern: "^fs\\."
-  - pattern: "^dns\\."
-```
-
-### High CPU Usage
-
-Check if you're sending too frequently. The default batch processor exports every 5 seconds. Increase if needed:
-
-```typescript
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base'
-
-// Custom batch processor settings (advanced)
-await initializeInstrumentation({
-  sdk: {
-    spanProcessor: new BatchSpanProcessor(exporter, {
-      scheduledDelayMillis: 10000  // Export every 10s instead of 5s
-    })
-  }
-})
 ```
 
 ## Remote Configuration Not Loading
@@ -302,21 +282,14 @@ configUrl: 'http://config.company.com/instrumentation.yaml'
 3. Look at [examples](../examples)
 4. [Open an issue](https://github.com/atrim-ai/instrumentation/issues)
 
-## Common Environment Variables
+## Configuring the Endpoint at Runtime
 
-```bash
-# Service identification
-export OTEL_SERVICE_NAME=my-api
-export OTEL_SERVICE_VERSION=1.0.0
+A browser has no process environment, so `OTEL_*` shell variables do nothing. `@atrim/instrument-web`
+reads the OTLP endpoint from, in order:
 
-# OTLP endpoint
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+1. the `otlpEndpoint` option
+2. `import.meta.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT` (set at build time by Vite)
+3. `window.OTEL_EXPORTER_OTLP_ENDPOINT` (set by a script before your app loads)
+4. `http://localhost:4318/v1/traces`
 
-# Alternative: traces-specific endpoint
-export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
-
-# Authentication (if needed)
-export OTEL_EXPORTER_OTLP_HEADERS="x-api-key=your-key-here"
-```
-
-These environment variables are used automatically if you don't provide explicit options.
+Pass headers (for example an API key) with the `otlpHeaders` option.
