@@ -7,7 +7,9 @@
  * reasons, HTTPS-only, size limit, timeout, relative-path handling and caching.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { Effect, Exit } from 'effect'
 import { ConfigValidationError, loadConfig, loadConfigFromInline } from '../../src/index.js'
+import { ConfigLoader, WebConfigLoaderLive } from '../../src/services/config-loader.js'
 
 const VALID_YAML = `
 version: "1.0"
@@ -178,5 +180,53 @@ describe('rejection shape (Effect 4)', () => {
     expect(error).toBeInstanceOf(ConfigValidationError)
     expect((error as ConfigValidationError)._tag).toBe('ConfigValidationError')
     expect((error as ConfigValidationError).message).toBe('Failed to parse YAML')
+  })
+})
+
+describe('ConfigLoader cache (one loader instance)', () => {
+  // v3's Effect.cachedFunction memoized per URI for the life of the loader, failures
+  // included, with no expiry. Each loadConfig call builds a fresh loader (above), so the
+  // cache is only observable when a caller provides the layer once and loads repeatedly.
+  const fetchMock = vi.fn()
+
+  beforeEach(() => {
+    fetchMock.mockReset()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const loadTwice = (uri: string) =>
+    Effect.gen(function* () {
+      const loader = yield* ConfigLoader
+      const first = yield* Effect.exit(loader.loadFromUri(uri))
+      const second = yield* Effect.exit(loader.loadFromUri(uri))
+      return [first, second] as const
+    }).pipe(Effect.provide(WebConfigLoaderLive), Effect.runPromise)
+
+  it('fetches a URI once and serves the second load from the cache', async () => {
+    fetchMock.mockImplementation(async () => new Response(VALID_YAML, { status: 200 }))
+    const [first, second] = await loadTwice('https://config.example.com/cached.yaml')
+    expect(Exit.isSuccess(first) && Exit.isSuccess(second)).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('caches a failed load too', async () => {
+    fetchMock.mockImplementation(async () => new Response('nope', { status: 404 }))
+    const [first, second] = await loadTwice('https://config.example.com/missing.yaml')
+    expect(Exit.isFailure(first) && Exit.isFailure(second)).toBe(true)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('keys the cache by URI', async () => {
+    fetchMock.mockImplementation(async () => new Response(VALID_YAML, { status: 200 }))
+    await Effect.gen(function* () {
+      const loader = yield* ConfigLoader
+      yield* loader.loadFromUri('https://config.example.com/a.yaml')
+      yield* loader.loadFromUri('https://config.example.com/b.yaml')
+    }).pipe(Effect.provide(WebConfigLoaderLive), Effect.runPromise)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
