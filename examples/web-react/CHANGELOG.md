@@ -1,5 +1,12 @@
 # web-react-example
 
+## 0.5.7
+
+### Patch Changes
+
+- Updated dependencies [7169e46]
+  - @atrim/instrument-web@0.9.1
+
 ## 0.5.6
 
 ### Patch Changes
