@@ -66,8 +66,7 @@
     "publish:dev": "pnpm publish:dev:version && pnpm publish:dev:save && pnpm publish:dev:publish && pnpm publish:dev:reset"
   },
   "dependencies": {
-    "@effect/platform": "^0.94.1",
-    "effect": "^3.19.14",
+    "effect": "^4.1.7",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/auto-instrumentations-web": "^0.54.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.208.0",

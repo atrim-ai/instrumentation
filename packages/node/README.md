@@ -21,11 +21,11 @@ Built on [@opentelemetry/auto-instrumentations-node](https://www.npmjs.com/packa
 ## Installation
 
 ```bash
-# Required
-npm install @atrim/instrument-node @opentelemetry/api
+# Required (the main entry imports effect, Effect 3 line)
+npm install @atrim/instrument-node @opentelemetry/api effect@^3
 
-# Optional: Effect-TS integration
-npm install effect @effect/opentelemetry @effect/platform @effect/platform-node
+# Optional: Effect-TS integration (Effect 3 line, 0.x releases)
+npm install @effect/opentelemetry@^0 @effect/platform@^0 @effect/platform-node@^0
 ```
 
 ## Quick Start
@@ -190,11 +190,12 @@ instrumentation:
 | @atrim/instrument-node | @opentelemetry/api | effect |
 |------------------------|--------------------| -------|
 | 0.6.x                  | ^1.0.0 (1.0 - 1.9+) | ^3.0.0 (optional) |
+| 0.10.1+                | ^1.0.0 (1.0 - 1.9+) | ^3.0.0 (required) |
 
 **Notes:**
 
-- `@opentelemetry/api` is the only required peer dependency
-- Effect packages are optional - core features work without them
+- `@opentelemetry/api` and `effect` (^3) are required peer dependencies: the main entry imports `effect`
+- `@effect/opentelemetry`, `@effect/platform` and `@effect/platform-node` are optional, and only their 0.x (Effect 3) releases are supported; their 4.x releases target Effect 4
 - The library is tested with @opentelemetry/api 1.9.x in CI
 
 ## Troubleshooting

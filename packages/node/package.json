@@ -115,16 +115,13 @@
   "peerDependencies": {
     "@opentelemetry/api": "^1.0.0",
     "effect": "^3.0.0",
-    "@effect/opentelemetry": ">=0.40.0",
-    "@effect/platform": ">=0.70.0",
-    "@effect/platform-node": ">=0.60.0"
+    "@effect/opentelemetry": ">=0.40.0 <1",
+    "@effect/platform": ">=0.70.0 <1",
+    "@effect/platform-node": ">=0.60.0 <1"
   },
   "peerDependenciesMeta": {
     "@opentelemetry/api": {
       "optional": false
-    },
-    "effect": {
-      "optional": true
     },
     "@effect/opentelemetry": {
       "optional": true

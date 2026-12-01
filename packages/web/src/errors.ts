@@ -56,18 +56,6 @@ export class ConfigFileError extends Data.TaggedError('ConfigFileError')<{
 }
 
 /**
- * Error when service detection fails (package.json not found, invalid format)
- */
-export class ServiceDetectionError extends Data.TaggedError('ServiceDetectionError')<{
-  reason: string
-  cause?: unknown
-}> {
-  override get message() {
-    return this.reason
-  }
-}
-
-/**
  * Error when OpenTelemetry SDK initialization fails
  */
 export class InitializationError extends Data.TaggedError('InitializationError')<{
