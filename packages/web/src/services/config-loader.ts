@@ -6,14 +6,16 @@
  * - file:// URIs and relative paths through FileSystem when one is provided;
  *   with no FileSystem (the browser), a relative path is fetched against the page origin
  *
- * Lived in `@atrim/instrument-core` until the Effect 4 port; it moved here, its only
- * consumer, so core stays Effect-free.
+ * Lived in a separate private core package until the Effect 4 port moved it here.
  */
 
 import { Cache, Cause, Context, Effect, FileSystem, Layer } from 'effect'
 import { FetchHttpClient, HttpClient, HttpClientRequest } from 'effect/http'
 import { parse as parseYAML } from 'yaml'
-import { InstrumentationConfigSchema, type InstrumentationConfig } from '@atrim/instrument-core'
+import {
+  InstrumentationConfigSchema,
+  type InstrumentationConfig
+} from '../core/instrumentation-schema.js'
 import { ConfigError, ConfigFileError, ConfigUrlError, ConfigValidationError } from '../errors.js'
 
 // Security constraints

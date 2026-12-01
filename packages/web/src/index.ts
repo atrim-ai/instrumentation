@@ -19,17 +19,21 @@ export type { OtlpExporterOptions } from './core/exporter-factory.js'
 export { createOtlpExporter, getOtlpEndpoint } from './core/exporter-factory.js'
 
 // Configuration
-export type { InstrumentationConfig, PatternConfig } from '@atrim/instrument-core'
+export type {
+  InstrumentationConfig,
+  InstrumentationConfigInput,
+  PatternConfig
+} from './core/instrumentation-schema.js'
 export { loadConfig, loadConfigFromInline, WebConfigLoaderLive } from './services/config-loader.js'
 
-// Pattern matching (re-exported from core)
+// Pattern matching
 export {
   shouldInstrumentSpan,
   PatternMatcher,
   getPatternMatcher,
   initializePatternMatcher,
   clearPatternMatcher
-} from '@atrim/instrument-core'
+} from './core/pattern-matcher.js'
 
 // Span processor
 export { PatternSpanProcessor } from './core/span-processor.js'

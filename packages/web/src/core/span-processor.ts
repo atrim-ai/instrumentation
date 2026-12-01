@@ -2,12 +2,12 @@
  * Pattern-Based Span Processor for Browser
  *
  * Filters spans based on patterns defined in instrumentation.yaml
- * Re-uses pattern matching logic from @atrim/instrument-core
+ * Uses the shared pattern matcher (./pattern-matcher.ts)
  */
 
 import { SpanProcessor, ReadableSpan } from '@opentelemetry/sdk-trace-base'
 import { Context } from '@opentelemetry/api'
-import { shouldInstrumentSpan } from '@atrim/instrument-core'
+import { shouldInstrumentSpan } from './pattern-matcher.js'
 
 /**
  * Span processor that filters spans based on pattern matching
