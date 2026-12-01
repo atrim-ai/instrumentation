@@ -74,7 +74,8 @@
     "@opentelemetry/resources": "^2.2.0",
     "@opentelemetry/sdk-trace-base": "^2.2.0",
     "@opentelemetry/sdk-trace-web": "^2.2.0",
-    "yaml": "^2.8.1"
+    "yaml": "^2.8.1",
+    "zod": "^3.22.0"
   },
   "peerDependencies": {
     "@opentelemetry/context-zone": "^2.0.0"
@@ -86,7 +87,6 @@
   },
   "devDependencies": {
     "@opentelemetry/context-zone": "^2.2.0",
-    "@atrim/instrument-core": "workspace:*",
     "@opentelemetry/semantic-conventions": "^1.38.0",
     "@types/node": "^25.0.3",
     "@vitest/coverage-v8": "^4.0.16",

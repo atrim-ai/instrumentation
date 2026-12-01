@@ -42,7 +42,6 @@ pnpm format
 ```
 atrim-instrumentation/
 ├── packages/
-│   ├── core/              # Shared logic (private, bundled into web)
 │   ├── otel-ws-exporter/  # @atrim/otel-ws-exporter
 │   └── web/               # @atrim/instrument-web
 ├── examples/         # Example applications

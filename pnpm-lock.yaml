@@ -107,25 +107,6 @@ importers:
         specifier: ^7.3.0
         version: 7.3.0(@types/node@25.0.9)(tsx@4.21.0)(yaml@2.9.0)
 
-  packages/core:
-    dependencies:
-      yaml:
-        specifier: ^2.3.0
-        version: 2.8.2
-      zod:
-        specifier: ^3.22.0
-        version: 3.25.76
-    devDependencies:
-      '@types/node':
-        specifier: ^25.0.3
-        version: 25.0.3
-      tsup:
-        specifier: ^8.0.1
-        version: 8.5.1(postcss@8.5.6)(tsx@4.21.0)(typescript@5.9.3)(yaml@2.8.2)
-      typescript:
-        specifier: ^5.7.2
-        version: 5.9.3
-
   packages/otel-ws-exporter:
     dependencies:
       '@opentelemetry/api':
@@ -201,10 +182,10 @@ importers:
       yaml:
         specifier: ^2.8.1
         version: 2.8.2
+      zod:
+        specifier: ^3.22.0
+        version: 3.25.76
     devDependencies:
-      '@atrim/instrument-core':
-        specifier: workspace:*
-        version: link:../core
       '@opentelemetry/context-zone':
         specifier: ^2.2.0
         version: 2.2.0(@opentelemetry/api@1.9.0)
