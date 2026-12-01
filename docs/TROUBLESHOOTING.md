@@ -9,16 +9,14 @@ Common issues and solutions for `@atrim/instrumentation`.
 Verify your collector endpoint is correct:
 
 ```typescript
-// Local collector
 await initializeInstrumentation({
-  otlp: { endpoint: 'http://localhost:4318' }
-})
-
-// Atrim demo instance
-await initializeInstrumentation({
-  otlp: { endpoint: 'http://localhost:4318' }
+  serviceName: 'my-app',
+  otlpEndpoint: 'http://localhost:4318/v1/traces'
 })
 ```
+
+Without `otlpEndpoint`, the endpoint comes from `import.meta.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT`
+(Vite), then `window.OTEL_EXPORTER_OTLP_ENDPOINT`, then `http://localhost:4318/v1/traces`.
 
 ### Verify Collector is Running
 
@@ -31,21 +29,6 @@ docker run -p 4318:4318 otel/opentelemetry-collector
 ```bash
 curl http://localhost:4318/v1/traces -d '{}'
 # Should return 200 OK or error about invalid data
-```
-
-### Enable Debug Logging
-
-```typescript
-await initializeInstrumentation({
-  configPath: './instrumentation.yaml'  // Set logging: 'on' in YAML
-})
-```
-
-In your `instrumentation.yaml`:
-```yaml
-instrumentation:
-  enabled: true
-  logging: 'on'  # Enable detailed logs
 ```
 
 ## Pattern Matching Not Working
@@ -67,117 +50,12 @@ instrument_patterns:
 ### Test Your Patterns
 
 ```typescript
-import { shouldInstrumentSpan } from '@atrim/instrumentation'
+import { shouldInstrumentSpan } from '@atrim/instrument-web'
 
 await initializeInstrumentation()
 
 console.log(shouldInstrumentSpan('app.users.list'))    // true
 console.log(shouldInstrumentSpan('health.check'))      // false
-```
-
-## Effect Fiber Metadata Not Appearing
-
-If your Effect spans are missing fiber metadata (like `effect.fiber.id`, `effect.fiber.status`), this is expected behavior.
-
-### Root Cause
-
-The `auto_extract_metadata` configuration option is **not implemented**. The config flag in `instrumentation.yaml` is parsed but never actually used at runtime.
-
-### Solution: Explicit Metadata Extraction
-
-You must explicitly call the enrichment functions to add fiber metadata:
-
-```typescript
-import { autoEnrichSpan, withAutoEnrichedSpan } from '@atrim/instrument-node/effect'
-
-// Option 1: Call autoEnrichSpan() inside a span
-const operation = Effect.gen(function* () {
-  yield* autoEnrichSpan()  // Adds fiber metadata to current span
-  // ... your logic
-}).pipe(Effect.withSpan('app.operation'))
-
-// Option 2: Use the convenience wrapper
-const operation = withAutoEnrichedSpan('app.operation')(
-  Effect.gen(function* () {
-    // ... your logic (fiber metadata added automatically)
-  })
-)
-```
-
-### What Metadata Gets Added
-
-When you call `autoEnrichSpan()` or use `withAutoEnrichedSpan()`:
-- `effect.fiber.id` - Unique fiber thread name
-- `effect.fiber.status` - Current fiber status
-- `effect.operation.root` - `true` if this is a root operation
-- `effect.operation.nested` - `true` if this is nested under another span
-- `effect.parent.span.id` - Parent span ID (if nested)
-- `effect.parent.span.name` - Parent span name (if nested)
-- `effect.parent.trace.id` - Parent trace ID (if nested)
-
-### Why Isn't It Automatic?
-
-The `auto_extract_metadata: true` config option was designed for future automatic extraction but hasn't been implemented yet. Currently, metadata extraction is opt-in on a per-span basis.
-
----
-
-## Effect.withSpan() Spans Not Appearing
-
-For pure Effect applications (no Express/Fastify):
-
-```typescript
-// DON'T call initializeInstrumentation() for pure Effect apps
-// Just use EffectInstrumentationLive directly
-
-import { EffectInstrumentationLive } from '@atrim/instrumentation/effect'
-
-const program = Effect.gen(function* () {
-  // Your Effect code
-}).pipe(
-  Effect.withSpan('app.operation'),
-  Effect.provide(EffectInstrumentationLive)
-)
-```
-
-Set the endpoint via environment:
-```bash
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
-```
-
-## Duplicate Initialization Warnings
-
-If you see "SDK already initialized", you have two options:
-
-### Option 1: Remove Duplicate Call
-```typescript
-// Remove this if you already have NodeSDK
-await initializeInstrumentation()
-```
-
-### Option 2: Let Library Detect It
-The library will automatically detect existing NodeSDK and skip initialization:
-```typescript
-const sdk = new NodeSDK({...})
-sdk.start()
-
-await initializeInstrumentation()  // Automatically skips SDK, adds patterns only
-```
-
-## Auto-Instrumentation Not Working
-
-### Verify Framework is Installed
-
-```bash
-npm list express fastify koa
-```
-
-### Check Detection
-
-The library auto-detects frameworks. To force enable:
-```typescript
-await initializeInstrumentation({
-  autoInstrument: true  // Force enable
-})
 ```
 
 ## Trace Context Propagation CORS Errors
@@ -358,25 +236,6 @@ ignore_patterns:
   - pattern: "^health\\."
   - pattern: "^metrics\\."
   - pattern: "^internal\\."
-  - pattern: "^fs\\."
-  - pattern: "^dns\\."
-```
-
-### High CPU Usage
-
-Check if you're sending too frequently. The default batch processor exports every 5 seconds. Increase if needed:
-
-```typescript
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base'
-
-// Custom batch processor settings (advanced)
-await initializeInstrumentation({
-  sdk: {
-    spanProcessor: new BatchSpanProcessor(exporter, {
-      scheduledDelayMillis: 10000  // Export every 10s instead of 5s
-    })
-  }
-})
 ```
 
 ## Remote Configuration Not Loading
@@ -402,26 +261,19 @@ configUrl: 'http://config.company.com/instrumentation.yaml'
 
 ## Getting Help
 
-1. Check [Getting Started Guide](./GETTING_STARTED.md)
-2. Review [Configuration Reference](./CONFIGURATION.md)
+1. Read the [@atrim/instrument-web README](../packages/web/README.md)
+2. Review [Configuration Reference](./configuration.md)
 3. Look at [examples](../examples)
 4. [Open an issue](https://github.com/atrim-ai/instrumentation/issues)
 
-## Common Environment Variables
+## Configuring the Endpoint at Runtime
 
-```bash
-# Service identification
-export OTEL_SERVICE_NAME=my-api
-export OTEL_SERVICE_VERSION=1.0.0
+A browser has no process environment, so `OTEL_*` shell variables do nothing. `@atrim/instrument-web`
+reads the OTLP endpoint from, in order:
 
-# OTLP endpoint
-export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+1. the `otlpEndpoint` option
+2. `import.meta.env.VITE_OTEL_EXPORTER_OTLP_ENDPOINT` (set at build time by Vite)
+3. `window.OTEL_EXPORTER_OTLP_ENDPOINT` (set by a script before your app loads)
+4. `http://localhost:4318/v1/traces`
 
-# Alternative: traces-specific endpoint
-export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT=http://localhost:4318/v1/traces
-
-# Authentication (if needed)
-export OTEL_EXPORTER_OTLP_HEADERS="x-api-key=your-key-here"
-```
-
-These environment variables are used automatically if you don't provide explicit options.
+Pass headers (for example an API key) with the `otlpHeaders` option.

@@ -1,6 +1,6 @@
 # @atrim/instrumentation
 
-Universal OpenTelemetry instrumentation packages for Node.js and the browser.
+OpenTelemetry instrumentation packages: a browser SDK, and an OTLP-over-WebSocket exporter for the browser and Node.js.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -8,26 +8,27 @@ Universal OpenTelemetry instrumentation packages for Node.js and the browser.
 
 | Package | Description | Status |
 |---------|-------------|--------|
-| [@atrim/instrument-node](./packages/node) | Node.js, Bun, Deno | [![npm](https://badge.fury.io/js/%40atrim%2Finstrument-node.svg)](https://www.npmjs.com/package/@atrim/instrument-node) |
-| @atrim/instrument-web | Browser/React | Coming soon |
+| [@atrim/instrument-web](./packages/web) | Browser/React | [![npm](https://badge.fury.io/js/%40atrim%2Finstrument-web.svg)](https://www.npmjs.com/package/@atrim/instrument-web) |
+| [@atrim/otel-ws-exporter](./packages/otel-ws-exporter) | OTLP span exporter over WebSocket | [![npm](https://badge.fury.io/js/%40atrim%2Fotel-ws-exporter.svg)](https://www.npmjs.com/package/@atrim/otel-ws-exporter) |
+
+`@atrim/instrument-node` was removed from this repository; its published releases remain on npm.
 
 ## Quick Start
 
 ```bash
-npm install @atrim/instrument-node @opentelemetry/api
+npm install @atrim/instrument-web
 ```
 
 ```typescript
-import { initializeInstrumentation } from '@atrim/instrument-node'
+import { initializeInstrumentation } from '@atrim/instrument-web'
 
-await initializeInstrumentation()
+await initializeInstrumentation({ serviceName: 'my-app' })
 ```
 
-See [@atrim/instrument-node README](./packages/node/README.md) for full documentation.
+See the [@atrim/instrument-web README](./packages/web/README.md) for full documentation.
 
 ## Documentation
 
-- [Getting Started](./docs/getting-started.md)
 - [Configuration](./docs/configuration.md)
 - [Examples](./examples/)
 - [Troubleshooting](./docs/TROUBLESHOOTING.md)

@@ -90,25 +90,11 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: ${{ github.actor != 'dependabot[bot]' && 'pnpm' || '' }}
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
       - name: Install dependencies
         run: pnpm install ${{ github.actor != 'dependabot[bot]' && '--frozen-lockfile' || '--no-frozen-lockfile' }}
 
       - name: Build all packages
         run: pnpm build
-
-      - name: Install example dependencies
-        run: |
-          for dir in examples/*/; do
-            if [ -f "$dir/package.json" ]; then
-              echo "Installing dependencies for $(basename $dir)..."
-              (cd "$dir" && pnpm install --no-frozen-lockfile)
-            fi
-          done
 
       - name: Run integration tests
         run: pnpm test:integration
@@ -143,19 +129,18 @@ jobs:
 
       - name: Pack packages
         run: |
-          cd packages/core && pnpm pack --pack-destination target/
-          cd ../node && pnpm pack --pack-destination target/
+          cd packages/web && pnpm pack --pack-destination target/
+          cd ../otel-ws-exporter && pnpm pack --pack-destination target/
 
       - name: Test package installation
         run: |
           mkdir -p /tmp/test-install
           cd /tmp/test-install
           npm init -y
-          # Install core package first (dependency)
-          npm install ${{ github.workspace }}/packages/core/target/atrim-instrument-core-*.tgz
-          # Then install node package
-          npm install ${{ github.workspace }}/packages/node/target/atrim-instrument-node-*.tgz
-          node -e "require('@atrim/instrument-node')"
+          # Install the published packages from their tarballs, as a consumer would
+          npm install ${{ github.workspace }}/packages/web/target/atrim-instrument-web-*.tgz ${{ github.workspace }}/packages/otel-ws-exporter/target/atrim-otel-ws-exporter-*.tgz
+          node --input-type=module -e "const w = await import('@atrim/instrument-web'); if (typeof w.initializeInstrumentation !== 'function') process.exit(1)"
+          node -e "require('@atrim/otel-ws-exporter')"
           echo "✅ Package installation successful"
 
   # Notify on build status

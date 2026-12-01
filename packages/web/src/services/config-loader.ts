@@ -7,7 +7,7 @@
  *   with no FileSystem (the browser), a relative path is fetched against the page origin
  *
  * Lived in `@atrim/instrument-core` until the Effect 4 port; it moved here, its only
- * consumer, so core stays Effect-free and `@atrim/instrument-node` can stay on Effect 3.
+ * consumer, so core stays Effect-free.
  */
 
 import { Cache, Cause, Context, Effect, FileSystem, Layer } from 'effect'

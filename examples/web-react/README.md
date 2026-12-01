@@ -228,11 +228,9 @@ VITE_CONFIG_URL=https://config.atrim.ai/instrumentation.yaml
 - ✅ Different rules per environment
 - ✅ Audit trail for config changes
 
-**For a complete remote config server example, see:**
-- `examples/remote-config/` - Config server implementation
-- Includes Express server serving YAML files
-- Environment-based routing
-- Proper headers and caching
+Any HTTPS endpoint that serves the YAML file works as a config server: the loader sends
+`Accept: application/yaml, text/yaml, application/x-yaml`, refuses plain `http://`, and caps
+the body at 1 MB.
 
 ---
 

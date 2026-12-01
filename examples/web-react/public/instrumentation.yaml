@@ -64,5 +64,4 @@ http:
 # - In development: http://localhost:5173/instrumentation.yaml
 # - In production: /instrumentation.yaml (deployed with your app)
 #
-# For advanced patterns like remote config servers, see:
-# examples/remote-config/ in the @atrim/instrumentation repository
+# A remote config server is any HTTPS endpoint serving this YAML (plain http:// is refused).

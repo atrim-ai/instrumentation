@@ -2,7 +2,7 @@
   "name": "@atrim/instrumentation-monorepo",
   "version": "0.0.0",
   "private": true,
-  "description": "Monorepo for @atrim/instrument-* packages",
+  "description": "Monorepo for @atrim/instrument-web and @atrim/otel-ws-exporter",
   "type": "module",
   "license": "MIT",
   "author": "Atrim AI",
@@ -27,7 +27,6 @@
     "test:coverage": "turbo run test:coverage",
     "test:integration": "turbo run test:integration",
     "test:all": "turbo run test:all",
-    "cleanup:containers": "docker ps -a --filter 'ancestor=otel/opentelemetry-collector:latest' -q | xargs -r docker rm -f",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
@@ -39,42 +38,20 @@
     "version-packages": "changeset version",
     "release": "changeset publish",
     "publish:dev": "pnpm build && bash scripts/publish-snapshot.sh $npm_config_otp",
-    "publish:dev:node": "pnpm --filter @atrim/instrument-node publish:dev",
     "publish:dev:web": "pnpm --filter @atrim/instrument-web publish:dev"
-  },
-  "pnpm": {
-    "overrides": {
-      "effect": "npm:@clayroach/effect@3.19.14-source-capture.8",
-      "@atrim/instrument-web>effect": "^4.1.7",
-      "@effect/platform": "^0.93.6",
-      "@effect/platform-node": "^0.103.0",
-      "@effect/opentelemetry": "^0.59.1"
-    },
-    "peerDependencyRules": {
-      "ignoreMissing": [
-        "@effect/cluster",
-        "@effect/rpc",
-        "@effect/sql"
-      ]
-    }
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.1",
     "@eslint/js": "^9.39.2",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/resources": "^2.2.0",
-    "@opentelemetry/sdk-logs": "^0.208.0",
-    "@opentelemetry/sdk-metrics": "^2.2.0",
     "@opentelemetry/sdk-trace-base": "^1.28.0",
-    "@opentelemetry/sdk-trace-node": "^2.2.0",
     "@opentelemetry/sdk-trace-web": "^2.2.0",
     "@opentelemetry/semantic-conventions": "^1.38.0",
-    "@types/express": "^5.0.5",
     "@types/node": "^25.0.3",
     "@typescript-eslint/eslint-plugin": "^6.15.0",
     "@typescript-eslint/parser": "^8.52.0",
     "eslint": "^9.39.2",
-    "express": "^5.1.0",
     "globals": "^17.0.0",
     "husky": "^9.1.7",
     "prettier": "^3.1.1",
