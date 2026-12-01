@@ -1,5 +1,22 @@
 # @atrim/instrument-web
 
+## 0.9.0
+
+### Minor Changes
+
+- 168d4dc: Move `@atrim/instrument-web` to Effect 4 (`effect ^4.1.7`) and drop its `@effect/platform` dependency, so an app on Effect 4 bundles one copy of Effect instead of two.
+  - `@atrim/instrument-web` (breaking, hence the minor bump at 0.x): the export names are unchanged, and two things change with the Effect major:
+    - `WebConfigLoaderLive` is now an Effect 4 `Layer`, and the exported error classes (`ConfigError`, `ConfigUrlError`, `ConfigValidationError`, `ConfigFileError`, `InitializationError`, `ExportError`, `ShutdownError`) extend Effect 4's `Data.TaggedError`. They do not work inside an Effect 3 program.
+    - A config-load failure is now the tagged error itself, not an Effect 3 `FiberFailure` wrapper. `loadConfig` / `loadConfigFromInline` reject with it, so `instanceof ConfigValidationError` (and the others) works; its `message` is unchanged, but its `name` is now `<Tag>` instead of `(FiberFailure) <Tag>`, and any text that embeds it changes accordingly (for example `initializeInstrumentation`'s `Failed to initialize OpenTelemetry SDK: …` error).
+
+### Patch Changes
+
+- 7ebda39: Fix the published type declarations: `index.d.ts` re-exported `InstrumentationConfig`, `PatternConfig`, `PatternMatcher` and the pattern helpers from `@atrim/instrument-core`, a private package that was never published, so consumers saw a "Cannot find module" error, or silently got `any` with `skipLibCheck`. The private core package is folded into `@atrim/instrument-web`, and the declarations are now self-contained.
+
+  `zod` becomes a runtime dependency (`^3.22.0`): the config types are Zod-inferred, and `zod` used to be copied into the bundle. An app whose own `zod` satisfies `^3.22.0` now shares one copy.
+
+  The `config` option of `initializeInstrumentation` now takes the new `InstrumentationConfigInput` type (the schema's input), so a config may omit fields the schema defaults, such as `instrumentation.logging`. `InstrumentationConfig` stays the validated output type.
+
 ## 0.8.0
 
 ### Minor Changes

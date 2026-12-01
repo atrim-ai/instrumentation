@@ -1,5 +1,13 @@
 # web-vanilla-example
 
+## 0.5.6
+
+### Patch Changes
+
+- Updated dependencies [168d4dc]
+- Updated dependencies [7ebda39]
+  - @atrim/instrument-web@0.9.0
+
 ## 0.5.5
 
 ### Patch Changes
