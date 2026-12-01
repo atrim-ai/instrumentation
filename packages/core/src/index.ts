@@ -5,12 +5,12 @@
  * across all platform packages (Node.js, Web, etc.)
  *
  * @packageDocumentation
+ * Effect-free: the Effect-based config loader and its error types live in the
+ * platform packages that use them (`@atrim/instrument-web`), so each platform
+ * package can track its own Effect major.
+ *
  * @internal This is a private package
  */
-
-// Configuration loading (Effect Platform-based services)
-export { ConfigLoader, ConfigLoaderLive } from './services/config-loader.js'
-export type { ConfigLoaderService } from './services/config-loader.js'
 
 // Pattern matching
 export {
@@ -44,15 +44,3 @@ export type {
 // Logging
 export { logger } from './logger.js'
 export type { LogLevel } from './logger.js'
-
-// Error types (for Effect error handling)
-export {
-  ConfigError,
-  ConfigUrlError,
-  ConfigValidationError,
-  ConfigFileError,
-  ServiceDetectionError,
-  InitializationError,
-  ExportError,
-  ShutdownError
-} from './errors.js'

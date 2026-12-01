@@ -6,6 +6,7 @@ settings:
 
 overrides:
   effect: npm:@clayroach/effect@3.19.14-source-capture.8
+  '@atrim/instrument-web>effect': ^4.1.7
   '@effect/platform': ^0.93.6
   '@effect/platform-node': ^0.103.0
   '@effect/opentelemetry': ^0.59.1
@@ -459,12 +460,6 @@ importers:
 
   packages/core:
     dependencies:
-      '@effect/platform':
-        specifier: ^0.93.6
-        version: 0.93.8(@clayroach/effect@3.19.14-source-capture.8)
-      effect:
-        specifier: npm:@clayroach/effect@3.19.14-source-capture.8
-        version: '@clayroach/effect@3.19.14-source-capture.8'
       yaml:
         specifier: ^2.3.0
         version: 2.8.2
@@ -615,9 +610,6 @@ importers:
 
   packages/web:
     dependencies:
-      '@effect/platform':
-        specifier: ^0.93.6
-        version: 0.93.8(@clayroach/effect@3.19.14-source-capture.8)
       '@opentelemetry/api':
         specifier: ^1.9.0
         version: 1.9.0
@@ -640,8 +632,8 @@ importers:
         specifier: ^2.2.0
         version: 2.2.0(@opentelemetry/api@1.9.0)
       effect:
-        specifier: npm:@clayroach/effect@3.19.14-source-capture.8
-        version: '@clayroach/effect@3.19.14-source-capture.8'
+        specifier: ^4.1.7
+        version: 4.1.7
       yaml:
         specifier: ^2.8.1
         version: 2.8.2
@@ -3208,6 +3200,9 @@ packages:
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
+
+  effect@4.1.7:
+    resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
 
   electron-to-chromium@1.5.267:
     resolution: {integrity: sha512-0Drusm6MVRXSOJpGbaSVgcQsuB4hEkMpHXaVstcPmhu5LIedxs1xNK/nIxmQIU/RPC0+1/o0AVZfBTkTNJOdUw==}
@@ -7940,6 +7935,8 @@ snapshots:
   eastasianwidth@0.2.0: {}
 
   ee-first@1.1.1: {}
+
+  effect@4.1.7: {}
 
   electron-to-chromium@1.5.267: {}
 

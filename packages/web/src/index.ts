@@ -46,7 +46,7 @@ export {
   annotateNavigation
 } from './integrations/standard/span-helpers.js'
 
-// Error types (re-exported from core)
+// Error types
 export {
   ConfigError,
   ConfigUrlError,
@@ -55,4 +55,4 @@ export {
   InitializationError,
   ExportError,
   ShutdownError
-} from '@atrim/instrument-core'
+} from './errors.js'
