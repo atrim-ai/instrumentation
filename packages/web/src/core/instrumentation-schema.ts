@@ -27,7 +27,7 @@ export const AutoIsolationConfigSchema = z.object({
       effect_fork_daemon: z.boolean().default(true),
       effect_fork_in: z.boolean().default(false)
     })
-    .default({}),
+    .prefault({}),
 
   // Virtual parent tracking configuration
   tracking: z
@@ -36,7 +36,7 @@ export const AutoIsolationConfigSchema = z.object({
       use_attributes: z.boolean().default(true),
       capture_logical_parent: z.boolean().default(true)
     })
-    .default({}),
+    .prefault({}),
 
   // Span categorization
   attributes: z
@@ -44,7 +44,7 @@ export const AutoIsolationConfigSchema = z.object({
       category: z.string().default('background_task'),
       add_metadata: z.boolean().default(true)
     })
-    .default({})
+    .prefault({})
 })
 
 /**
@@ -108,7 +108,7 @@ export const AutoInstrumentationConfigSchema = z.object({
       // Naming rules (first match wins)
       rules: z.array(SpanNamingRuleSchema).default([])
     })
-    .default({}),
+    .prefault({}),
 
   // Span relationship configuration for forked fibers
   // Controls how child fiber spans relate to their parent/forking context
@@ -129,11 +129,11 @@ export const AutoInstrumentationConfigSchema = z.object({
           // Link type identifier
           'link.type': z.string().default('fork'),
           // Custom attributes (key-value pairs)
-          custom: z.record(z.string()).optional()
+          custom: z.record(z.string(), z.string()).optional()
         })
         .optional()
     })
-    .default({}),
+    .prefault({}),
 
   // Pattern-based filtering
   filter: z
@@ -144,7 +144,7 @@ export const AutoInstrumentationConfigSchema = z.object({
       // Never trace spans matching these patterns
       exclude: z.array(z.string()).default([])
     })
-    .default({}),
+    .prefault({}),
 
   // Performance controls
   performance: z
@@ -158,7 +158,7 @@ export const AutoInstrumentationConfigSchema = z.object({
       // Maximum concurrent traced fibers (0 = unlimited)
       max_concurrent: z.number().default(0)
     })
-    .default({}),
+    .prefault({}),
 
   // Automatic metadata extraction
   metadata: z
@@ -172,7 +172,7 @@ export const AutoInstrumentationConfigSchema = z.object({
       // Extract parent fiber information
       parent_fiber: z.boolean().default(true)
     })
-    .default({})
+    .prefault({})
 })
 
 export type AutoInstrumentationConfig = z.infer<typeof AutoInstrumentationConfigSchema>
@@ -205,7 +205,7 @@ export const OperationTracingConfigSchema = z.object({
       // Default: "effect.{op} ({filename}:{line})"
       template: z.string().default('effect.{op} ({filename}:{line})')
     })
-    .default({}),
+    .prefault({}),
 
   // Operations to trace
   operations: z
@@ -279,7 +279,7 @@ export const ExporterConfigSchema = z.object({
 
   // Custom headers to send with OTLP requests (for type: otlp)
   // Useful for authentication (x-api-key, Authorization, etc.)
-  headers: z.record(z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
 
   // Span processor type
   // - 'batch': Batch spans for export (production, lower overhead)

@@ -75,7 +75,7 @@
     "@opentelemetry/sdk-trace-base": "^2.2.0",
     "@opentelemetry/sdk-trace-web": "^2.2.0",
     "yaml": "^2.8.1",
-    "zod": "^3.22.0"
+    "zod": "^4.6.6"
   },
   "peerDependencies": {
     "@opentelemetry/context-zone": "^2.0.0"
