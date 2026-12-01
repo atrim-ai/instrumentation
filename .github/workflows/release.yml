@@ -48,7 +48,7 @@ jobs:
       # Creates version PR if changesets exist, otherwise publishes and creates GitHub releases
       - name: Create Release Pull Request or Publish
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           version: pnpm version-packages
           publish: pnpm release
