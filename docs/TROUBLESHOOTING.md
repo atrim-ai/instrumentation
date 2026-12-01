@@ -31,22 +31,6 @@ curl http://localhost:4318/v1/traces -d '{}'
 # Should return 200 OK or error about invalid data
 ```
 
-### Enable Debug Logging
-
-```typescript
-await initializeInstrumentation({
-  serviceName: 'my-app',
-  configPath: '/instrumentation.yaml'  // Set logging: 'on' in YAML
-})
-```
-
-In your `instrumentation.yaml`:
-```yaml
-instrumentation:
-  enabled: true
-  logging: 'on'  # Enable detailed logs
-```
-
 ## Pattern Matching Not Working
 
 ### Check Pattern Syntax
