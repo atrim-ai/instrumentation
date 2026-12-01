@@ -27,7 +27,6 @@
     "test:coverage": "turbo run test:coverage",
     "test:integration": "turbo run test:integration",
     "test:all": "turbo run test:all",
-    "cleanup:containers": "docker ps -a --filter 'ancestor=otel/opentelemetry-collector:latest' -q | xargs -r docker rm -f",
     "typecheck": "turbo run typecheck",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",

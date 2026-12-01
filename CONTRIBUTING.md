@@ -6,8 +6,7 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ### Prerequisites
 
-- Node.js 20+ and pnpm 10+
-- pnpm (recommended) or npm
+- Node.js 20+ and pnpm 10+ (the workspace uses `workspace:*`, so npm will not install it)
 
 ### Getting Started
 
@@ -99,7 +98,7 @@ pnpm test:watch
 pnpm test:coverage
 
 # Specific test file
-pnpm test pattern-matcher.test.ts
+pnpm --filter @atrim/instrument-web test pattern-matcher
 ```
 
 ### Writing Tests
@@ -158,13 +157,11 @@ Pull requests require:
 
 ## Release Process
 
-Maintainers only:
+Releases use changesets:
 
-1. Update version in `package.json`
-2. Update `CHANGELOG.md`
-3. Create git tag: `git tag v1.0.0`
-4. Push tag: `git push origin v1.0.0`
-5. CI will automatically publish to NPM
+1. Add a changeset to your PR: `pnpm changeset`
+2. When it merges, the Release workflow opens a "version packages" PR
+3. Merging that PR (maintainers only) publishes to npm
 
 ## Questions?
 

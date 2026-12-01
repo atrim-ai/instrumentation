@@ -67,7 +67,7 @@ instrument_patterns:
 ### Test Your Patterns
 
 ```typescript
-import { shouldInstrumentSpan } from '@atrim/instrumentation'
+import { shouldInstrumentSpan } from '@atrim/instrument-web'
 
 await initializeInstrumentation()
 
@@ -297,8 +297,8 @@ configUrl: 'http://config.company.com/instrumentation.yaml'
 
 ## Getting Help
 
-1. Check [Getting Started Guide](./GETTING_STARTED.md)
-2. Review [Configuration Reference](./CONFIGURATION.md)
+1. Read the [@atrim/instrument-web README](../packages/web/README.md)
+2. Review [Configuration Reference](./configuration.md)
 3. Look at [examples](../examples)
 4. [Open an issue](https://github.com/atrim-ai/instrumentation/issues)
 

@@ -6,7 +6,6 @@ Development setup for the `@atrim/instrumentation` monorepo.
 
 - Node.js 20+
 - pnpm 10+
-- Docker (for integration tests)
 
 ```bash
 corepack enable
@@ -30,7 +29,7 @@ pnpm --filter @atrim/instrument-web build
 
 # Test
 pnpm test                     # Unit tests
-pnpm test:integration         # Integration tests (requires Docker)
+pnpm test:integration         # Integration tests (otel-ws-exporter, local ws server)
 pnpm test:all                 # Both
 
 # Lint & Format

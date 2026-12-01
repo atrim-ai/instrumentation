@@ -1,6 +1,6 @@
 # @atrim/instrumentation
 
-OpenTelemetry instrumentation packages for the browser.
+OpenTelemetry instrumentation packages: a browser SDK, and an OTLP-over-WebSocket exporter for the browser and Node.js.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
