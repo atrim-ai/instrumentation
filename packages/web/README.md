@@ -293,17 +293,6 @@ Shutdown the SDK gracefully.
 
 **Returns:** `Promise<void>`
 
-## Comparison with Node.js Package
-
-| Feature | @atrim/instrument-web | @atrim/instrument-node |
-|---------|----------------------|------------------------|
-| Platform | Browser | Node.js, Bun, Deno |
-| Export Protocol | HTTP only | HTTP + gRPC |
-| Auto-instrumentations | Fetch, XHR, DOM events | HTTP, gRPC, DB, etc. |
-| Effect-TS | ❌ No | ✅ Yes |
-| Bundle Size | <50KB | N/A |
-| Service Detection | Manual | Automatic |
-
 ## Requirements
 
 - **Modern browsers:** Chrome 90+, Firefox 88+, Safari 14+, Edge 90+

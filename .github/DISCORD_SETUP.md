@@ -86,7 +86,7 @@ Welcome! This channel is for getting help with the `@atrim/instrumentation` libr
 - 🐛 [Report a Bug](https://github.com/atrim-ai/instrumentation/issues/new)
 - 💡 [Request a Feature](https://github.com/atrim-ai/instrumentation/issues/new)
 - 📦 [npm Package](https://www.npmjs.com/package/@atrim/instrumentation)
-- 📋 [Examples](https://github.com/atrim-ai/instrumentation/blob/main/docs/EXAMPLES.md)
+- 📋 [Examples](https://github.com/atrim-ai/instrumentation/tree/main/examples)
 
 ## CI Notifications
 

@@ -35,7 +35,6 @@ fi
 
 # Packages to publish (paths relative to repo root)
 PACKAGES=(
-    "packages/node"
     "packages/web"
 )
 
@@ -76,12 +75,11 @@ done
 echo ""
 echo "=== Step 3: Restoring original versions ==="
 cd "$REPO_ROOT"
-git checkout -- packages/node/package.json packages/web/package.json
+git checkout -- packages/web/package.json
 echo "  Restored all package.json files"
 
 echo ""
 echo "=== Done! ==="
 echo ""
 echo "Install with:"
-echo "  pnpm add @atrim/instrument-node@$TAG"
 echo "  pnpm add @atrim/instrument-web@$TAG"

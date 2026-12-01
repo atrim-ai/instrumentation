@@ -26,7 +26,7 @@ pnpm build
 ```bash
 # Build
 pnpm build                    # All packages
-pnpm --filter @atrim/instrument-node build
+pnpm --filter @atrim/instrument-web build
 
 # Test
 pnpm test                     # Unit tests
@@ -43,9 +43,9 @@ pnpm format
 ```
 atrim-instrumentation/
 ├── packages/
-│   ├── core/         # Shared logic (private, not published)
-│   ├── node/         # @atrim/instrument-node
-│   └── web/          # @atrim/instrument-web (coming soon)
+│   ├── core/              # Shared logic (private, bundled into web)
+│   ├── otel-ws-exporter/  # @atrim/otel-ws-exporter
+│   └── web/               # @atrim/instrument-web
 ├── examples/         # Example applications
 ├── docs/             # Documentation
 └── turbo.json        # Turborepo config
@@ -56,9 +56,8 @@ atrim-instrumentation/
 ### Dev Versions
 
 ```bash
-pnpm publish:node     # @atrim/instrument-node@dev
-pnpm publish:web      # @atrim/instrument-web@dev
-pnpm publish:all      # All packages
+pnpm publish:dev:web  # @atrim/instrument-web@dev
+pnpm publish:dev      # All snapshot packages (scripts/publish-snapshot.sh)
 ```
 
 ### Production Releases
@@ -68,10 +67,6 @@ pnpm changeset        # Create changeset
 git add .changeset && git commit -m "chore: add changeset"
 # Merge PR → Changesets creates version PR → Merge to publish
 ```
-
-## Package-Specific Guides
-
-- [@atrim/instrument-node](./packages/node/DEVELOPERS.md)
 
 ## Architecture
 

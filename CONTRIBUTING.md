@@ -6,7 +6,7 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ### Prerequisites
 
-- Node.js 18+ or Bun 1.0+
+- Node.js 20+ and pnpm 10+
 - pnpm (recommended) or npm
 
 ### Getting Started
@@ -62,25 +62,25 @@ Follow conventional commits format:
 feat: add support for custom span processors
 fix: handle YAML parsing errors gracefully
 docs: update configuration examples
-test: add integration tests for Bun runtime
+test: add unit tests for the config loader
 ```
 
 ## Project Structure
 
 ```
-src/
-├── core/              # Framework-agnostic core
-├── integrations/      # Framework-specific integrations
-│   ├── effect/       # Effect-TS integration (optional)
-│   └── standard/     # Standard OpenTelemetry
-├── api.ts            # Public API
-└── index.ts          # Main entry point
+packages/
+├── web/               # @atrim/instrument-web (browser SDK, Effect 4 internally)
+├── otel-ws-exporter/  # @atrim/otel-ws-exporter (OTLP over WebSocket)
+└── core/              # private, Effect-free shared schema/pattern matcher, bundled into web
+examples/
+├── web-react/
+└── web-vanilla/
 ```
 
 ### Key Principles
 
-1. **Universal Design** - Core must work with any Node.js application
-2. **No Required Framework Dependencies** - Effect is optional
+1. **Framework-agnostic public API** - Promise-based entry points; apps do not need Effect
+2. **Effect-free core** - `packages/core` is bundled into `web`, so it imports no Effect
 3. **Performance First** - Target <5% overhead
 4. **Security by Default** - Validate all inputs, rate limit remote requests
 

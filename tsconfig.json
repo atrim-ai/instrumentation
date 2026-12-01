@@ -2,7 +2,7 @@
   "files": [],
   "references": [
     { "path": "./packages/core" },
-    { "path": "./packages/node" }
+    { "path": "./packages/web" }
   ],
   "compilerOptions": {
     "target": "ES2022",
