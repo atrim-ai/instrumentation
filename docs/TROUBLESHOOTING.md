@@ -38,24 +38,29 @@ curl http://localhost:4318/v1/traces -d '{}'
 YAML requires **double backslashes** for regex escapes:
 
 ```yaml
-# ✅ Correct
-instrument_patterns:
-  - pattern: "^app\\."
-
-# ❌ Wrong (will not match)
-instrument_patterns:
-  - pattern: "^app."
+version: "1.0"
+instrumentation:
+  enabled: true
+  instrument_patterns:
+    - pattern: "^app\\."   # ✅ matches "app.users.list" but not "apps.x"
+    # - pattern: "^app."     # ❌ the unescaped dot matches any character
+  ignore_patterns: []
 ```
 
 ### Test Your Patterns
 
 ```typescript
-import { shouldInstrumentSpan } from '@atrim/instrument-web'
+import { initializeInstrumentation, shouldInstrumentSpan } from '@atrim/instrument-web'
 
-await initializeInstrumentation()
+// The patterns come from the config, so load it first
+await initializeInstrumentation({
+  serviceName: 'my-app',
+  configPath: '/instrumentation.yaml'
+})
 
-console.log(shouldInstrumentSpan('app.users.list'))    // true
-console.log(shouldInstrumentSpan('health.check'))      // false
+console.log(shouldInstrumentSpan('app.users.list')) // true: matches an instrument pattern
+console.log(shouldInstrumentSpan('health.check')) // false only if an ignore pattern matches
+// A name that matches no pattern is kept (fail-open): ignore_patterns are what drop spans
 ```
 
 ## Trace Context Propagation CORS Errors
@@ -172,6 +177,11 @@ await initializeInstrumentation({
 **Using YAML configuration:**
 ```yaml
 # instrumentation.yaml
+version: "1.0"
+instrumentation:
+  enabled: true
+  instrument_patterns: []
+  ignore_patterns: []
 http:
   propagate_trace_context:
     strategy: "patterns"
@@ -217,12 +227,18 @@ If you see these headers but get CORS errors, your backend needs to allow them (
 
 If you were relying on cross-origin propagation, explicitly configure it:
 ```typescript
-propagateTraceContext: 'all'  // Restore old behavior (not recommended)
+await initializeInstrumentation({
+  serviceName: 'my-app',
+  propagateTraceContext: 'all' // Restore old behavior (not recommended)
+})
 ```
 
 Or better, configure specific domains:
 ```typescript
-propagateTraceContext: ['^https://api\\.myapp\\.com']  // Recommended
+await initializeInstrumentation({
+  serviceName: 'my-app',
+  propagateTraceContext: ['^https://api\\.myapp\\.com'] // Recommended
+})
 ```
 
 ## Performance Issues
@@ -232,10 +248,14 @@ propagateTraceContext: ['^https://api\\.myapp\\.com']  // Recommended
 Use pattern filtering to reduce noise:
 
 ```yaml
-ignore_patterns:
-  - pattern: "^health\\."
-  - pattern: "^metrics\\."
-  - pattern: "^internal\\."
+version: "1.0"
+instrumentation:
+  enabled: true
+  instrument_patterns: []
+  ignore_patterns:
+    - pattern: "^health\\."
+    - pattern: "^metrics\\."
+    - pattern: "^internal\\."
 ```
 
 ## Remote Configuration Not Loading
@@ -244,6 +264,7 @@ ignore_patterns:
 
 ```typescript
 await initializeInstrumentation({
+  serviceName: 'my-app',
   configUrl: 'https://config.example.com/instrumentation.yaml'
 })
 ```
@@ -253,10 +274,16 @@ await initializeInstrumentation({
 Remote configs must use HTTPS (not HTTP) for security:
 ```typescript
 // ✅ Correct
-configUrl: 'https://config.company.com/instrumentation.yaml'
+await initializeInstrumentation({
+  serviceName: 'my-app',
+  configUrl: 'https://config.company.com/instrumentation.yaml'
+})
 
-// ❌ Wrong (will be rejected)
-configUrl: 'http://config.company.com/instrumentation.yaml'
+// ❌ Wrong: rejected with "Insecure protocol: only HTTPS URLs are allowed"
+await initializeInstrumentation({
+  serviceName: 'my-app',
+  configUrl: 'http://config.company.com/instrumentation.yaml'
+})
 ```
 
 ## Getting Help
