@@ -31,6 +31,14 @@ it('exports every span of a burst, about a second later and without a flush', as
   const names = Array.from({ length: 46 }, (_, i) => `burst-${i}`)
   for (const name of names) trace.getTracer('batching').startSpan(name).end()
   await vi.waitFor(() => expect(server.names()).toEqual(names), { timeout: 2500, interval: 50 })
+  // Small enough for a closing page to finish sending (fetch keepalive allows about 60 KB)
+  expect(Math.max(...server.batches)).toBeLessThanOrEqual(20)
+})
+
+it('a span the exporter cannot serialize does not make shutdown reject', async () => {
+  await start({})
+  trace.getTracer('batching').startSpan('malformed').end(NaN)
+  await expect(shutdownSdk()).resolves.toBeUndefined()
 })
 
 it('shutdown resolves and closes the exporter when the collector refuses the spans', async () => {

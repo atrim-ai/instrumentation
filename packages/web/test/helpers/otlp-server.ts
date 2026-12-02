@@ -15,6 +15,8 @@ interface OtlpAttribute {
 export interface OtlpServer {
   endpoint: string
   spans: ReceivedSpan[]
+  /** Number of spans in each request */
+  batches: number[]
   names: () => string[]
   close: () => Promise<void>
 }
@@ -24,10 +26,12 @@ export async function startOtlpServer({
   status = 200
 } = {}): Promise<OtlpServer> {
   const spans: ReceivedSpan[] = []
+  const batches: number[] = []
   const server = createServer((req, res) => {
     let body = ''
     req.on('data', (chunk) => (body += chunk))
     req.on('end', () => {
+      const before = spans.length
       for (const rs of JSON.parse(body).resourceSpans) {
         const resource = Object.fromEntries(
           (rs.resource.attributes as OtlpAttribute[]).map((a) => [a.key, a.value.stringValue])
@@ -36,6 +40,7 @@ export async function startOtlpServer({
           for (const span of scope.spans) spans.push({ name: span.name, resource })
         }
       }
+      batches.push(spans.length - before)
       setTimeout(() => {
         res.writeHead(status, { 'content-type': 'application/json' })
         res.end('{}')
@@ -46,6 +51,7 @@ export async function startOtlpServer({
   return {
     endpoint: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1/traces`,
     spans,
+    batches,
     names: () => spans.map((s) => s.name),
     close: () => new Promise((resolve) => server.close(() => resolve()))
   }
