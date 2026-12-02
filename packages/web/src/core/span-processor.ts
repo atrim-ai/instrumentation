@@ -21,7 +21,7 @@ import { shouldInstrumentSpan } from './pattern-matcher.js'
  * @example
  * ```typescript
  * new TracerProvider({
- *   spanProcessors: [new PatternSpanProcessor(new SimpleSpanProcessor({ exporter }))]
+ *   spanProcessors: [new PatternSpanProcessor(new BatchSpanProcessor({ exporter }))]
  * })
  * ```
  *

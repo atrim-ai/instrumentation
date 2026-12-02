@@ -19,7 +19,10 @@ export interface OtlpServer {
   close: () => Promise<void>
 }
 
-export async function startOtlpServer(): Promise<OtlpServer> {
+export async function startOtlpServer({
+  responseDelayMs = 0,
+  status = 200
+} = {}): Promise<OtlpServer> {
   const spans: ReceivedSpan[] = []
   const server = createServer((req, res) => {
     let body = ''
@@ -33,8 +36,10 @@ export async function startOtlpServer(): Promise<OtlpServer> {
           for (const span of scope.spans) spans.push({ name: span.name, resource })
         }
       }
-      res.writeHead(200, { 'content-type': 'application/json' })
-      res.end('{}')
+      setTimeout(() => {
+        res.writeHead(status, { 'content-type': 'application/json' })
+        res.end('{}')
+      }, responseDelayMs)
     })
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))

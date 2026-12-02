@@ -7,11 +7,18 @@
  * - OTLP HTTP export
  */
 
-import { SimpleSpanProcessor, StackContextManager, TracerProvider } from '@opentelemetry/sdk-trace'
+import {
+  BatchSpanProcessor,
+  StackContextManager,
+  TracerProvider,
+  type SpanExporter
+} from '@opentelemetry/sdk-trace'
 import {
   CompositePropagator,
+  ExportResultCode,
   W3CBaggagePropagator,
-  W3CTraceContextPropagator
+  W3CTraceContextPropagator,
+  globalErrorHandler
 } from '@opentelemetry/core'
 import { defaultResource, resourceFromAttributes } from '@opentelemetry/resources'
 import { registerInstrumentations } from '@opentelemetry/instrumentation'
@@ -343,6 +350,25 @@ export function initializeSdk(options: SdkInitializationOptions): Promise<Tracer
   return inCallOrder(async () => current?.provider ?? createSdk(options))
 }
 
+/**
+ * Send export failures to OpenTelemetry's error handler instead of the batch processor, whose
+ * shutdown rejects on one and then skips the exporter's own shutdown. An unreachable collector
+ * must not make shutdownSdk() reject.
+ */
+function reportingFailures(exporter: SpanExporter): SpanExporter {
+  return {
+    export: (spans, done) =>
+      exporter.export(spans, (result) => {
+        if (result.code !== ExportResultCode.SUCCESS) {
+          globalErrorHandler(result.error ?? new Error('Span export failed'))
+        }
+        done({ code: ExportResultCode.SUCCESS })
+      }),
+    forceFlush: async () => exporter.forceFlush?.(),
+    shutdown: () => exporter.shutdown()
+  }
+}
+
 async function createSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
   const undo: Array<() => void> = []
   const release = () => {
@@ -411,9 +437,13 @@ async function createSdk(options: SdkInitializationOptions): Promise<TracerProvi
     }
     const exporter = createOtlpExporter(exporterOptions)
 
-    // OTLP export (SimpleSpanProcessor for browser - no batching), behind the pattern
-    // filter when a config provides patterns
-    const exportProcessor = new SimpleSpanProcessor({ exporter })
+    // OTLP export, behind the pattern filter when a config provides patterns. Batched, because
+    // the exporter refuses an export while 30 are pending, and one per span exceeds that during
+    // a page load. The delay bounds what a crashed tab loses; hiding the page flushes.
+    const exportProcessor = new BatchSpanProcessor({
+      exporter: reportingFailures(exporter),
+      scheduledDelayMillis: 1000
+    })
 
     const provider = new TracerProvider({
       resource: defaultResource().merge(
