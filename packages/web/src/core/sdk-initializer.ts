@@ -149,9 +149,17 @@ interface SdkInstance {
 
 let current: SdkInstance | null = null
 
-// At most one of these is pending; initializeSdk and shutdownSdk wait for the other one
-let initializing: Promise<TracerProvider> | null = null
-let shuttingDown: Promise<void> | null = null
+/**
+ * initializeSdk and shutdownSdk run one at a time, in call order, so the last call decides
+ * the outcome: init, shutdown, init (React StrictMode) ends initialized.
+ */
+let lastOperation: Promise<unknown> = Promise.resolve()
+
+function inCallOrder<T>(operation: () => Promise<T>): Promise<T> {
+  const result = lastOperation.then(operation)
+  lastOperation = result.catch(() => {})
+  return result
+}
 
 /**
  * Register the OpenTelemetry globals, as SDK 2's WebTracerProvider.register({ contextManager })
@@ -331,17 +339,8 @@ async function createContextManager(useZoneContext: boolean): Promise<ContextMan
  * })
  * ```
  */
-export async function initializeSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
-  while (shuttingDown) {
-    await shuttingDown.catch(() => {})
-  }
-  if (current) {
-    return current.provider
-  }
-  initializing ??= createSdk(options).finally(() => {
-    initializing = null
-  })
-  return initializing
+export function initializeSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
+  return inCallOrder(async () => current?.provider ?? createSdk(options))
 }
 
 async function createSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
@@ -487,19 +486,17 @@ export function getSdkInstance(): TracerProvider | null {
  * globals this SDK registered, so initializeSdk() can be called again. Get tracers again after
  * re-initializing: one obtained before the shutdown stays bound to the old provider.
  */
-export async function shutdownSdk(): Promise<void> {
-  while (initializing) {
-    await initializing.catch(() => {})
-  }
-  if (current) {
+export function shutdownSdk(): Promise<void> {
+  return inCallOrder(async () => {
+    if (!current) return
     const { provider, release } = current
-    shuttingDown ??= provider.shutdown().finally(() => {
+    current = null
+    try {
+      await provider.shutdown()
+    } finally {
       release()
-      current = null
-      shuttingDown = null
-    })
-  }
-  await shuttingDown
+    }
+  })
 }
 
 /**

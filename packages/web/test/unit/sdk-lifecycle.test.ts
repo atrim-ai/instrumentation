@@ -111,4 +111,30 @@ describe('overlapping calls', () => {
     expect(getSdkInstance()).toBeNull()
     expect(working()).toEqual(none)
   })
+
+  it('init, shutdown, init without awaiting ends initialized (React StrictMode)', async () => {
+    const first = init('a')
+    const stopping = shutdownSdk()
+    const second = init('b')
+    await Promise.all([first, stopping, second])
+    expect(getSdkInstance()).toBe(await second)
+    expect(await second).not.toBe(await first)
+    expect(working()).toEqual(all)
+  })
+
+  it('shutdown, init, shutdown without awaiting ends stopped', async () => {
+    await init('a')
+    await Promise.all([shutdownSdk(), init('b'), shutdownSdk()])
+    expect(getSdkInstance()).toBeNull()
+    expect(working()).toEqual(none)
+  })
+
+  it('a failing shutdown rejects, and the next initialization still works', async () => {
+    const provider = await init('a')
+    vi.spyOn(provider, 'shutdown').mockRejectedValueOnce(new Error('flush failed'))
+    await expect(shutdownSdk()).rejects.toThrow('flush failed')
+    expect(working()).toEqual(none)
+    await init('b')
+    expect(working()).toEqual(all)
+  })
 })
