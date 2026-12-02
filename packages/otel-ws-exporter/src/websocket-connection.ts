@@ -218,7 +218,7 @@ export class WebSocketConnection {
           reconnectAttempts: attempt + 1
         }
         await this._doConnect()
-      } catch (error) {
+      } catch {
         // Reconnection failed, will try again
         this.attemptReconnect()
       }

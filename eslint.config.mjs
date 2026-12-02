@@ -34,7 +34,7 @@ export default [
       '@typescript-eslint': tseslint
     },
     rules: {
-      // Basic TypeScript rules (not using recommended due to ESLint 9 + typescript-eslint v6 incompatibility)
+      // Basic TypeScript rules (a hand-picked set, not the recommended config)
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }
