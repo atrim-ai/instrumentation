@@ -62,10 +62,10 @@
   },
   "dependencies": {
     "@opentelemetry/api": "~1.10.0",
-    "@opentelemetry/core": "^3.1.1",
-    "@opentelemetry/otlp-exporter-base": "^0.301.2",
-    "@opentelemetry/otlp-transformer": "^0.301.2",
-    "@opentelemetry/sdk-trace": "^3.1.1"
+    "@opentelemetry/core": "3.1.1",
+    "@opentelemetry/otlp-exporter-base": "0.301.2",
+    "@opentelemetry/otlp-transformer": "0.301.2",
+    "@opentelemetry/sdk-trace": "3.1.1"
   },
   "devDependencies": {
     "@opentelemetry/resources": "^3.1.1",
