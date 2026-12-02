@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-Common issues and solutions for `@atrim/instrumentation`.
+Common issues and solutions for `@atrim/instrument-web`.
 
 ## No Traces Appearing in Collector
 
@@ -41,10 +41,10 @@ YAML requires **double backslashes** for regex escapes:
 version: "1.0"
 instrumentation:
   enabled: true
-  instrument_patterns:
-    - pattern: "^app\\."   # ✅ matches "app.users.list" but not "apps.x"
-    # - pattern: "^app."     # ❌ the unescaped dot matches any character
-  ignore_patterns: []
+  instrument_patterns: []
+  ignore_patterns:
+    - pattern: "^health\\."   # ✅ drops "health.check" but keeps "healthz"
+    # - pattern: "^health."     # ❌ the unescaped dot matches any character, so "healthz" is dropped too
 ```
 
 ### Test Your Patterns
@@ -58,9 +58,10 @@ await initializeInstrumentation({
   configPath: '/instrumentation.yaml'
 })
 
-console.log(shouldInstrumentSpan('app.users.list')) // true: matches an instrument pattern
-console.log(shouldInstrumentSpan('health.check')) // false only if an ignore pattern matches
-// A name that matches no pattern is kept (fail-open): ignore_patterns are what drop spans
+console.log(shouldInstrumentSpan('app.users.list')) // true unless an ignore pattern matches it
+console.log(shouldInstrumentSpan('health.check')) // false if an ignore pattern matches it
+// Spans are kept by default (fail-open): ignore_patterns drop them, and
+// instrumentation.enabled: false makes every name return false
 ```
 
 ## Trace Context Propagation CORS Errors
@@ -192,7 +193,7 @@ http:
 
 ### Understanding Trace Propagation
 
-**Default behavior (v0.4.0+):** Same-origin only
+**Default behavior (v0.5.1+):** Same-origin only
 - Same-origin requests (e.g., `/api/users`) → ✅ Always get trace headers
 - Cross-origin requests (e.g., `https://api.other.com`) → ❌ No trace headers (unless configured)
 
@@ -222,8 +223,8 @@ If you see these headers but get CORS errors, your backend needs to allow them (
 
 ### Breaking Change Notice
 
-**v0.3.x and earlier:** Propagated to ALL cross-origin requests by default
-**v0.4.0+:** Only propagates to same-origin requests by default
+**v0.5.0 and earlier:** Propagated to ALL cross-origin requests by default
+**v0.5.1+:** Only propagates to same-origin requests by default
 
 If you were relying on cross-origin propagation, explicitly configure it:
 ```typescript
@@ -279,7 +280,8 @@ await initializeInstrumentation({
   configUrl: 'https://config.company.com/instrumentation.yaml'
 })
 
-// ❌ Wrong: rejected with "Insecure protocol: only HTTPS URLs are allowed"
+// ❌ Wrong (an alternative, not a second call): rejects with
+// "Insecure protocol: only HTTPS URLs are allowed"
 await initializeInstrumentation({
   serviceName: 'my-app',
   configUrl: 'http://config.company.com/instrumentation.yaml'
