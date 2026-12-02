@@ -141,7 +141,9 @@ jobs:
           npm install ${{ github.workspace }}/packages/web/target/atrim-instrument-web-*.tgz ${{ github.workspace }}/packages/otel-ws-exporter/target/atrim-otel-ws-exporter-*.tgz
           node --input-type=module -e "const w = await import('@atrim/instrument-web'); if (typeof w.initializeInstrumentation !== 'function') process.exit(1)"
           node -e "require('@atrim/otel-ws-exporter')"
-          # The @opentelemetry/* pins must agree, or apps bundle several copies of core
+          # The @opentelemetry/* pins must agree, or apps bundle several copies of core. This install
+          # ignores the lockfile, so an upstream release can fail it on an unrelated PR: consumers
+          # then get the duplicates too, and the pins need updating.
           find node_modules -path '*/@opentelemetry/core/package.json'
           test "$(find node_modules -path '*/@opentelemetry/core/package.json' | wc -l)" -eq 1
           echo "✅ Package installation successful"
