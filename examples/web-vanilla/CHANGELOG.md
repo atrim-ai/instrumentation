@@ -1,5 +1,12 @@
 # web-vanilla-example
 
+## 0.5.11
+
+### Patch Changes
+
+- Updated dependencies [884e77e]
+  - @atrim/instrument-web@0.11.2
+
 ## 0.5.10
 
 ### Patch Changes
