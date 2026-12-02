@@ -32,7 +32,9 @@ export class PatternMatcher {
     this.enabled = config.instrumentation.enabled
 
     // Compile ignore patterns (highest priority)
-    this.ignorePatterns = config.instrumentation.ignore_patterns.map((p) => this.compilePattern(p))
+    this.ignorePatterns = config.instrumentation.ignore_patterns
+      .filter((p) => p.enabled !== false)
+      .map((p) => this.compilePattern(p))
 
     // Compile instrument patterns
     this.instrumentPatterns = config.instrumentation.instrument_patterns

@@ -4,13 +4,17 @@
  * after it and needs no polling.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { trace } from '@opentelemetry/api'
+import { context, propagation, trace } from '@opentelemetry/api'
 import { initializeSdk, shutdownSdk } from '../../src/core/sdk-initializer.js'
 import { startOtlpServer, type OtlpServer } from '../helpers/otlp-server.js'
 
 let server: OtlpServer
 
 beforeEach(async () => {
+  // Globals are process-wide: start each test clean, whatever the previous one left behind
+  trace.disable()
+  context.disable()
+  propagation.disable()
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   server = await startOtlpServer()
 })
@@ -28,7 +32,7 @@ const patterns = (enabled: boolean) => ({
   instrumentation: {
     enabled,
     instrument_patterns: [],
-    ignore_patterns: [{ pattern: '^health\\.' }]
+    ignore_patterns: [{ pattern: '^health\\.' }, { pattern: '^kept', enabled: false }]
   }
 })
 

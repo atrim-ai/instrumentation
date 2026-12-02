@@ -293,7 +293,9 @@ Get the current SDK instance.
 
 ### `shutdownSdk()`
 
-Shutdown the SDK gracefully.
+Shutdown the SDK gracefully: flush pending spans, disable the auto-instrumentations and remove the
+OpenTelemetry globals this package registered. You can initialize again afterwards; get tracers again
+when you do, because one obtained before the shutdown stays bound to the old provider.
 
 **Returns:** `Promise<void>`
 

@@ -64,7 +64,8 @@ describe('initializeSdk auto-instrumentation options', () => {
     expect(xhrCfg.ignoreUrls).toEqual(fetchCfg.ignoreUrls)
   })
 
-  it('disables the instrumentations on shutdown, so a re-init does not patch twice', async () => {
+  it('disables the instrumentations on shutdown', async () => {
+    await initializeSdk({ serviceName: 'options-test' })
     expect(fakeInstrumentation.disable).not.toHaveBeenCalled()
     await shutdownSdk()
     expect(fakeInstrumentation.disable).toHaveBeenCalledTimes(1)
