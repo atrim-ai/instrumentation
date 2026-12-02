@@ -4,7 +4,7 @@ Development setup for the `@atrim/instrumentation` monorepo.
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.15+ (OpenTelemetry JS SDK 3 requires it)
 - pnpm 10+
 
 ```bash

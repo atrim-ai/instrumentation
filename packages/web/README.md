@@ -163,7 +163,8 @@ instrumentation:
     - pattern: "^resourceFetch$"
       description: "Per-resource timing spans from document load"
 
-# Exclude requests by URL instead of by span name
+# Exclude fetch requests by URL instead of by span name
+# (applies to the fetch instrumentation only, not XHR)
 http:
   ignore_outgoing_urls:
     - "/health"

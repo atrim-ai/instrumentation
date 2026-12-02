@@ -14,12 +14,14 @@
 - **Registration is unchanged:** the global tracer provider, the W3C trace-context + baggage propagator, and the context manager (`StackContextManager`, or Zone.js with `useZoneContext`). The optional `@opentelemetry/context-zone` peer moves to `^3.1.1`.
 - `PatternSpanProcessor` implements SDK 3's `SpanProcessor`.
 - **Auto-instrumented spans change shape.** This comes from the upstream instrumentations adopting the current HTTP semantic conventions. Update any dashboards, queries or `instrument_patterns` / `ignore_patterns` that depend on the old names:
+  - **fetch:** the span name changes from `HTTP GET` to `GET` (XHR spans were already named by method), and `component` is no longer set.
   - **fetch / XHR:**
-    - the span name changes from `HTTP GET` to `GET`
     - `http.method` becomes `http.request.method`, `http.url` becomes `url.full`, and `http.status_code` becomes `http.response.status_code`
     - `server.address` and `server.port` are added
-    - `component`, `http.status_text`, `http.host`, `http.scheme`, `http.user_agent` and `http.response_content_length` are no longer set
+    - `http.status_text`, `http.host`, `http.scheme`, `http.user_agent` and `http.response_content_length` are no longer set
+    - responses with status 400 or higher now mark the span ERROR and set `error.type`; before, that needed an opt-in
   - **document load:** `http.url` becomes `url.full`, `http.user_agent` becomes `user_agent.original`, and `http.response_content_length` is no longer set.
+  - **fetch, XHR and document load:** `url.full` is redacted (credentials and sensitive query parameters are removed).
 - **Manual spans:** `annotateHttpRequest()` now writes the same current names: `http.request.method`, `url.full` and `http.response.status_code`.
 
 `@atrim/otel-ws-exporter`: `WebSocketTraceExporter` implements SDK 3's `SpanExporter`, so use it with an SDK 3 `TracerProvider` (`new SimpleSpanProcessor({ exporter })`); it no longer fits SDK 2 processors. The README shows the browser and Node.js setup.

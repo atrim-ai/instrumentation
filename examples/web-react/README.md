@@ -574,8 +574,8 @@ instrument_patterns:
 ignore_patterns:
   - pattern: "^resourceFetch$" # per-resource timing spans from document load
 
-# Span names carry no URL; exclude requests by URL here instead
-# (http.ignore_outgoing_urls, top level of the config)
+# Span names carry no URL; exclude fetch requests by URL with
+# http.ignore_outgoing_urls (top level of the config; fetch only, not XHR)
 ```
 
 ---
