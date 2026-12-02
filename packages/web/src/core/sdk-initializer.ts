@@ -7,7 +7,7 @@
  * - OTLP HTTP export
  */
 
-import { SimpleSpanProcessor, StackContextManager, TracerProvider } from '@opentelemetry/sdk-trace'
+import { StackContextManager, TracerProvider } from '@opentelemetry/sdk-trace'
 import {
   CompositePropagator,
   W3CBaggagePropagator,
@@ -21,6 +21,7 @@ import type { InstrumentationConfig, InstrumentationConfigInput } from './instru
 import { initializePatternMatcher } from './pattern-matcher.js'
 import { loadConfig, loadConfigFromInline } from '../services/config-loader.js'
 import { createOtlpExporter, type OtlpExporterOptions } from './exporter-factory.js'
+import { BrowserBatchProcessor } from './batch-processor.js'
 import { PatternSpanProcessor } from './span-processor.js'
 
 export interface SdkInitializationOptions {
@@ -411,9 +412,8 @@ async function createSdk(options: SdkInitializationOptions): Promise<TracerProvi
     }
     const exporter = createOtlpExporter(exporterOptions)
 
-    // OTLP export (SimpleSpanProcessor for browser - no batching), behind the pattern
-    // filter when a config provides patterns
-    const exportProcessor = new SimpleSpanProcessor({ exporter })
+    // OTLP export, behind the pattern filter when a config provides patterns
+    const exportProcessor = new BrowserBatchProcessor(exporter)
 
     const provider = new TracerProvider({
       resource: defaultResource().merge(

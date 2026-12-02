@@ -92,7 +92,8 @@ describe('initializeSdk (export)', () => {
     expect(hit.method).toBe('POST')
     expect(hit.url).toBe('/v1/traces')
     expect(hit.headers['x-api-key']).toBe('k-123')
-    expect(JSON.parse(hit.body).resourceSpans[0].scopeSpans[0].spans[0].name).toBe('exported-span')
+    const { spans } = JSON.parse(hit.body).resourceSpans[0].scopeSpans[0]
+    expect(spans.map((s: { name: string }) => s.name)).toContain('exported-span')
   })
 })
 
