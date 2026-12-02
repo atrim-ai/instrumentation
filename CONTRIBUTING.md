@@ -69,8 +69,7 @@ test: add unit tests for the config loader
 ```
 packages/
 ├── web/               # @atrim/instrument-web (browser SDK, Effect 4 internally)
-├── otel-ws-exporter/  # @atrim/otel-ws-exporter (OTLP over WebSocket)
-└── core/              # private, Effect-free shared schema/pattern matcher, bundled into web
+└── otel-ws-exporter/  # @atrim/otel-ws-exporter (OTLP over WebSocket)
 examples/
 ├── web-react/
 └── web-vanilla/
@@ -79,9 +78,8 @@ examples/
 ### Key Principles
 
 1. **Framework-agnostic public API** - Promise-based entry points; apps do not need Effect
-2. **Effect-free core** - `packages/core` is bundled into `web`, so it imports no Effect
-3. **Performance First** - Target <5% overhead
-4. **Security by Default** - Validate all inputs, rate limit remote requests
+2. **Performance First** - Target <5% overhead
+3. **Security by Default** - Validate all inputs, rate limit remote requests
 
 ## Testing
 
