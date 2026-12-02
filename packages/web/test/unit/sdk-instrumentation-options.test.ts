@@ -7,10 +7,20 @@
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 const calls: unknown[] = []
+const fakeInstrumentation = {
+  instrumentationName: 'fake',
+  instrumentationVersion: '0',
+  enable: vi.fn(),
+  disable: vi.fn(),
+  setTracerProvider: vi.fn(),
+  setMeterProvider: vi.fn(),
+  setConfig: vi.fn(),
+  getConfig: () => ({})
+}
 vi.mock('@opentelemetry/auto-instrumentations-web', () => ({
   getWebAutoInstrumentations: (config: unknown) => {
     calls.push(config)
-    return []
+    return [fakeInstrumentation]
   }
 }))
 
@@ -50,5 +60,13 @@ describe('initializeSdk auto-instrumentation options', () => {
     const xhrCfg = config['@opentelemetry/instrumentation-xml-http-request']
     expect(xhrCfg.enabled).toBe(true)
     expect(xhrCfg.propagateTraceHeaderCorsUrls).toEqual([/^https:\/\/api\.example\.com/])
+    // XHR excludes the same URLs as fetch (#231)
+    expect(xhrCfg.ignoreUrls).toEqual(fetchCfg.ignoreUrls)
+  })
+
+  it('disables the instrumentations on shutdown, so a re-init does not patch twice', async () => {
+    expect(fakeInstrumentation.disable).not.toHaveBeenCalled()
+    await shutdownSdk()
+    expect(fakeInstrumentation.disable).toHaveBeenCalledTimes(1)
   })
 })

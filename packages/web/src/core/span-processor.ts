@@ -5,14 +5,25 @@
  * Uses the shared pattern matcher (./pattern-matcher.ts)
  */
 
-import type { ReadableSpan, SpanProcessor } from '@opentelemetry/sdk-trace'
+import type { Context } from '@opentelemetry/api'
+import type { ReadableSpan, Span, SpanProcessor } from '@opentelemetry/sdk-trace'
 import { shouldInstrumentSpan } from './pattern-matcher.js'
 
 /**
- * Span processor that filters spans based on pattern matching
+ * Span processor that forwards only the spans the configured patterns keep
  *
- * This processor runs BEFORE export and drops spans that don't match
- * the configured patterns in instrumentation.yaml.
+ * It wraps the processor that exports. A TracerProvider calls each of its processors
+ * independently, so a filter registered next to the exporting processor cannot stop it:
+ * register this one instead of the processor it wraps.
+ *
+ * Filtering is per span, by name: dropping a span does not drop its children.
+ *
+ * @example
+ * ```typescript
+ * new TracerProvider({
+ *   spanProcessors: [new PatternSpanProcessor(new SimpleSpanProcessor({ exporter }))]
+ * })
+ * ```
  *
  * @example
  * ```yaml
@@ -26,44 +37,28 @@ import { shouldInstrumentSpan } from './pattern-matcher.js'
  * ```
  */
 export class PatternSpanProcessor implements SpanProcessor {
-  /**
-   * Called when a span is started
-   * No-op for this processor
-   */
-  onStart(): void {
-    // No-op
+  constructor(private readonly next: SpanProcessor) {}
+
+  onStart(span: Span, parentContext: Context): void {
+    this.next.onStart(span, parentContext)
   }
 
-  /**
-   * Called when a span ends
-   * Filters out spans that don't match patterns
-   */
+  onEnding(span: Span): void {
+    this.next.onEnding?.(span)
+  }
+
+  /** The name is final only here, so this is where the span is kept or dropped */
   onEnd(span: ReadableSpan): void {
-    const spanName = span.name
-
-    // Check if span should be instrumented
-    if (!shouldInstrumentSpan(spanName)) {
-      // Drop the span by not forwarding it
-      // The span will not reach subsequent processors
-      return
+    if (shouldInstrumentSpan(span.name)) {
+      this.next.onEnd(span)
     }
-
-    // Span passes filtering - will be processed by next processor
   }
 
-  /**
-   * Shutdown the processor
-   * No-op for this processor
-   */
-  async shutdown(): Promise<void> {
-    // No-op
+  shutdown(): Promise<void> {
+    return this.next.shutdown()
   }
 
-  /**
-   * Force flush pending spans
-   * No-op for this processor
-   */
-  async forceFlush(): Promise<void> {
-    // No-op
+  forceFlush(): Promise<void> {
+    return this.next.forceFlush()
   }
 }

@@ -13,6 +13,7 @@ import {
   W3CBaggagePropagator,
   W3CTraceContextPropagator
 } from '@opentelemetry/core'
+import { defaultResource, resourceFromAttributes } from '@opentelemetry/resources'
 import { registerInstrumentations } from '@opentelemetry/instrumentation'
 import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web'
 import { context, propagation, trace, type ContextManager } from '@opentelemetry/api'
@@ -141,6 +142,24 @@ export interface SdkInitializationOptions {
 
 // Singleton instance
 let sdkInstance: TracerProvider | null = null
+
+/** Disables the auto-instrumentations the current SDK instance registered */
+let unregisterInstrumentations: (() => void) | null = null
+
+/**
+ * Forget the current instance and undo its global registrations.
+ *
+ * OpenTelemetry globals can be set only once, so without this a later initializeSdk()
+ * would leave the old provider in place and every new span would be lost.
+ */
+function releaseSdk(): void {
+  unregisterInstrumentations?.()
+  unregisterInstrumentations = null
+  trace.disable()
+  context.disable()
+  propagation.disable()
+  sdkInstance = null
+}
 
 /**
  * Build trace context propagation URL patterns
@@ -314,7 +333,7 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
       initializePatternMatcher(config)
     }
 
-    // Build HTTP URL ignore patterns for fetch instrumentation
+    // Build HTTP URL ignore patterns for the fetch and XHR instrumentations
     // Start with fail-safe defaults to prevent self-instrumentation loops
     const ignoreUrls: RegExp[] = [
       // Always ignore standard OTLP endpoints (prevents infinite loops)
@@ -359,28 +378,19 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
     }
     const exporter = createOtlpExporter(exporterOptions)
 
-    // Build span processors array
-    const spanProcessors = []
+    // OTLP export (SimpleSpanProcessor for browser - no batching), behind the pattern
+    // filter when a config provides patterns
+    const exportProcessor = new SimpleSpanProcessor({ exporter })
 
-    // 1. Pattern-based filtering (if config available)
-    if (config) {
-      spanProcessors.push(new PatternSpanProcessor())
-    }
-
-    // 2. OTLP export (SimpleSpanProcessor for browser - no batching)
-    spanProcessors.push(new SimpleSpanProcessor({ exporter }))
-
-    // Create the tracer provider with processors
-    // Note: Resource configuration will be handled via environment or programmatically
     const provider = new TracerProvider({
-      spanProcessors
+      resource: defaultResource().merge(
+        resourceFromAttributes({
+          'service.name': options.serviceName,
+          ...(options.serviceVersion ? { 'service.version': options.serviceVersion } : {})
+        })
+      ),
+      spanProcessors: [config ? new PatternSpanProcessor(exportProcessor) : exportProcessor]
     })
-
-    // Note: Resource attributes (service name, version) should be set via:
-    // 1. OTEL_RESOURCE_ATTRIBUTES environment variable
-    // 2. Custom Resource passed to TracerProvider
-    // 3. Collector configuration
-    // For now, serviceName is used primarily for logging/debugging
 
     // Create context manager based on options
     // Default: StackContextManager (lightweight, no side effects)
@@ -402,7 +412,7 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
     context.setGlobalContextManager(contextManager)
 
     // Register auto-instrumentations
-    registerInstrumentations({
+    unregisterInstrumentations = registerInstrumentations({
       instrumentations: [
         getWebAutoInstrumentations({
           '@opentelemetry/instrumentation-document-load': {
@@ -420,7 +430,8 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
           },
           '@opentelemetry/instrumentation-xml-http-request': {
             enabled: options.enableXhr ?? true,
-            propagateTraceHeaderCorsUrls: propagateTraceUrls // Controlled by config/API
+            propagateTraceHeaderCorsUrls: propagateTraceUrls, // Controlled by config/API
+            ignoreUrls
           }
         })
       ]
@@ -445,20 +456,27 @@ export function getSdkInstance(): TracerProvider | null {
 /**
  * Shutdown the SDK gracefully
  *
- * Flushes pending spans and releases resources
+ * Flushes pending spans, disables the auto-instrumentations and unregisters the OpenTelemetry
+ * globals, so initializeSdk() can be called again. Get tracers again after re-initializing:
+ * one obtained before the shutdown stays bound to the old provider.
  */
 export async function shutdownSdk(): Promise<void> {
   if (sdkInstance) {
-    await sdkInstance.shutdown()
-    sdkInstance = null
+    try {
+      await sdkInstance.shutdown()
+    } finally {
+      releaseSdk()
+    }
   }
 }
 
 /**
  * Reset the SDK instance (for testing)
  *
- * Does not shutdown - just clears the singleton
+ * Like shutdownSdk(), but without flushing or shutting down the provider
  */
 export function resetSdk(): void {
-  sdkInstance = null
+  if (sdkInstance) {
+    releaseSdk()
+  }
 }
