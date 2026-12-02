@@ -6,7 +6,7 @@ Thank you for your interest in contributing! This document provides guidelines f
 
 ### Prerequisites
 
-- Node.js 20+ and pnpm 10+ (the workspace uses `workspace:*`, so npm will not install it)
+- Node.js 22.15+ and pnpm 10+ (the workspace uses `workspace:*`, so npm will not install it)
 
 ### Getting Started
 

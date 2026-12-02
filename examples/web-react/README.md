@@ -569,12 +569,13 @@ instrument_patterns:
   - pattern: "^TraceViewer\\."
   - pattern: "^IncidentList\\."
   - pattern: "^Dashboard\\."
-  - pattern: "^HTTP (GET|POST) /api/"
+  - pattern: "^(GET|POST)$" # fetch / XHR spans are named by HTTP method
 
 ignore_patterns:
-  - pattern: "^HTTP GET /health"
-  - pattern: "^HTTP.*\\.js$"
-  - pattern: "^HTTP.*\\.css$"
+  - pattern: "^resourceFetch$" # per-resource timing spans from document load
+
+# Span names carry no URL; exclude fetch requests by URL with
+# http.ignore_outgoing_urls (top level of the config; fetch only, not XHR)
 ```
 
 ---
@@ -754,14 +755,16 @@ navigation.route-change (1ms)
   └─ route.type: client-side
 
 Dashboard.loadMetrics (523ms)
-  └─ HTTP GET /api/metrics (502ms)
-      ├─ http.status_code: 200
+  └─ GET (502ms)
+      ├─ url.full: /api/metrics
+      ├─ http.response.status_code: 200
       ├─ metrics.count: 42
       └─ response.size: 15KB
 
 UserProfile.loadUser (234ms)
-  └─ HTTP GET /api/users/123 (210ms)
-      ├─ http.status_code: 200
+  └─ GET (210ms)
+      ├─ url.full: /api/users/123
+      ├─ http.response.status_code: 200
       ├─ user.id: 123
       └─ user.role: admin
 ```

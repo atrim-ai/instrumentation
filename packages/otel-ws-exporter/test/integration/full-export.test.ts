@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest'
 import { WebSocketServer } from 'ws'
 import type { WebSocket } from 'ws'
 import { WebSocketTraceExporter } from '../../src/websocket-trace-exporter.js'
-import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { ExportResultCode } from '@opentelemetry/core'
 import type { Tracer } from '@opentelemetry/api'
@@ -74,10 +74,10 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'integration-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API - no register())
-    const provider = new BasicTracerProvider({
+    // Create a real tracer provider (SDK 3 API - no register())
+    const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'test-service' }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     // Get tracer directly from provider
@@ -114,10 +114,10 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       }
     })
 
-    // Create a real tracer provider (v2.x API)
-    const provider = new BasicTracerProvider({
+    // Create a real tracer provider (SDK 3 API)
+    const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'reconnect-service' }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     const tracer: Tracer = provider.getTracer('test-tracer', '1.0.0')
@@ -161,10 +161,10 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       }
     })
 
-    // Create a real tracer provider (v2.x API)
-    const provider = new BasicTracerProvider({
+    // Create a real tracer provider (SDK 3 API)
+    const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'no-handshake-service' }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     const tracer: Tracer = provider.getTracer('test-tracer', '1.0.0')
@@ -186,10 +186,10 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'batch-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API)
-    const provider = new BasicTracerProvider({
+    // Create a real tracer provider (SDK 3 API)
+    const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'batch-service' }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     const tracer: Tracer = provider.getTracer('test-tracer', '1.0.0')
@@ -224,10 +224,10 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'shutdown-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API)
-    const provider = new BasicTracerProvider({
+    // Create a real tracer provider (SDK 3 API)
+    const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'shutdown-service' }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     const tracer: Tracer = provider.getTracer('test-tracer', '1.0.0')

@@ -27,7 +27,7 @@
     "otlp"
   ],
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.15.0"
   },
   "exports": {
     ".": {
@@ -61,14 +61,14 @@
     "clean": "rm -rf target"
   },
   "dependencies": {
-    "@opentelemetry/api": "^1.9.0",
-    "@opentelemetry/core": "^2.2.0",
-    "@opentelemetry/otlp-exporter-base": "^0.208.0",
-    "@opentelemetry/otlp-transformer": "^0.208.0",
-    "@opentelemetry/sdk-trace-base": "^2.2.0"
+    "@opentelemetry/api": "~1.10.0",
+    "@opentelemetry/core": "^3.1.1",
+    "@opentelemetry/otlp-exporter-base": "^0.301.2",
+    "@opentelemetry/otlp-transformer": "^0.301.2",
+    "@opentelemetry/sdk-trace": "^3.1.1"
   },
   "devDependencies": {
-    "@opentelemetry/resources": "^2.2.0",
+    "@opentelemetry/resources": "^3.1.1",
     "@opentelemetry/semantic-conventions": "^1.45.0",
     "@types/node": "^25.0.3",
     "@types/ws": "^8.18.2",

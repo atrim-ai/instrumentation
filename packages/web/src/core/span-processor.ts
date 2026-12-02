@@ -5,8 +5,7 @@
  * Uses the shared pattern matcher (./pattern-matcher.ts)
  */
 
-import { SpanProcessor, ReadableSpan } from '@opentelemetry/sdk-trace-base'
-import { Context } from '@opentelemetry/api'
+import type { ReadableSpan, SpanProcessor } from '@opentelemetry/sdk-trace'
 import { shouldInstrumentSpan } from './pattern-matcher.js'
 
 /**
@@ -21,9 +20,9 @@ import { shouldInstrumentSpan } from './pattern-matcher.js'
  * instrumentation:
  *   instrument_patterns:
  *     - pattern: "^documentLoad"
- *     - pattern: "^HTTP (GET|POST)"
+ *     - pattern: "^(GET|POST)$"
  *   ignore_patterns:
- *     - pattern: "^HTTP GET /health"
+ *     - pattern: "^resourceFetch$"
  * ```
  */
 export class PatternSpanProcessor implements SpanProcessor {
@@ -31,7 +30,7 @@ export class PatternSpanProcessor implements SpanProcessor {
    * Called when a span is started
    * No-op for this processor
    */
-  onStart(_span: ReadableSpan, _parentContext: Context): void {
+  onStart(): void {
     // No-op
   }
 

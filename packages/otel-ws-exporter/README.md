@@ -33,45 +33,50 @@ yarn add @atrim/otel-ws-exporter
 
 ## Quick Start
 
-### Browser (with WebTracerProvider)
+Requires OpenTelemetry JS SDK 3 (`@opentelemetry/sdk-trace` 3.x, `@opentelemetry/api` 1.10.x).
+SDK 3 has no `WebTracerProvider` / `NodeTracerProvider` and no `provider.register()`: create a
+`TracerProvider` and register the globals yourself.
+
+### Browser
 
 ```typescript
-import { WebTracerProvider } from '@opentelemetry/sdk-trace-web'
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { context, trace } from '@opentelemetry/api'
+import { BatchSpanProcessor, StackContextManager, TracerProvider } from '@opentelemetry/sdk-trace'
 import { WebSocketTraceExporter } from '@atrim/otel-ws-exporter'
 
-// Create exporter
 const exporter = new WebSocketTraceExporter({
   url: 'wss://ui.atrim.ai/ws/traces',
-  tenantId: 'my-tenant-123',
+  tenantId: 'my-tenant-123'
 })
 
-// Create provider and add span processor
-const provider = new WebTracerProvider()
-provider.addSpanProcessor(new BatchSpanProcessor(exporter))
-provider.register()
+const provider = new TracerProvider({
+  spanProcessors: [new BatchSpanProcessor({ exporter })]
+})
+trace.setGlobalTracerProvider(provider)
+context.setGlobalContextManager(new StackContextManager().enable())
 
-// Use tracing
-const tracer = provider.getTracer('my-app')
-const span = tracer.startSpan('operation')
+const span = trace.getTracer('my-app').startSpan('operation')
 span.end()
 ```
 
 ### Node.js
 
 ```typescript
-import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node'
-import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { context, trace } from '@opentelemetry/api'
+import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks'
+import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace'
 import { WebSocketTraceExporter } from '@atrim/otel-ws-exporter'
 
 const exporter = new WebSocketTraceExporter({
   url: 'ws://localhost:4321/ws/traces',
-  tenantId: 'my-tenant-123',
+  tenantId: 'my-tenant-123'
 })
 
-const provider = new NodeTracerProvider()
-provider.addSpanProcessor(new SimpleSpanProcessor(exporter))
-provider.register()
+const provider = new TracerProvider({
+  spanProcessors: [new SimpleSpanProcessor({ exporter })]
+})
+trace.setGlobalTracerProvider(provider)
+context.setGlobalContextManager(new AsyncLocalStorageContextManager().enable())
 ```
 
 ## Configuration
@@ -154,8 +159,8 @@ const exporter = new WebSocketTraceExporter({
     enableReconnect: true,
     maxReconnectAttempts: 10, // Retry up to 10 times
     reconnectDelayMs: 2000, // Start with 2 second delay
-    maxReconnectDelayMs: 60000, // Max delay of 1 minute
-  },
+    maxReconnectDelayMs: 60000 // Max delay of 1 minute
+  }
 })
 ```
 
@@ -166,8 +171,8 @@ const exporter = new WebSocketTraceExporter({
   url: 'ws://localhost:8080/traces',
   tenantId: 'my-tenant-123',
   connection: {
-    enableHandshake: false, // Skip init-request/init-response
-  },
+    enableHandshake: false // Skip init-request/init-response
+  }
 })
 ```
 
@@ -178,7 +183,7 @@ import { createWebSocketTraceExporter } from '@atrim/otel-ws-exporter'
 
 const exporter = createWebSocketTraceExporter({
   url: 'wss://ui.atrim.ai/ws/traces',
-  tenantId: 'my-tenant-123',
+  tenantId: 'my-tenant-123'
 })
 ```
 
@@ -209,8 +214,8 @@ await initializeSdk({
   serviceName: 'my-app',
   exporter: new WebSocketTraceExporter({
     url: 'wss://ui.atrim.ai/ws/traces',
-    tenantId: 'my-tenant-123',
-  }),
+    tenantId: 'my-tenant-123'
+  })
 })
 ```
 

@@ -153,17 +153,22 @@ instrumentation:
   instrument_patterns:
     - pattern: "^documentLoad"
       description: "Page load metrics"
-    - pattern: "^HTTP (GET|POST)"
-      description: "API requests"
+    - pattern: "^(GET|POST)$"
+      description: "fetch / XHR requests (span name is the HTTP method)"
     - pattern: "^click"
       description: "User clicks"
 
-  # Ignore these patterns
+  # Ignore these patterns (matched against span names, which carry no URL)
   ignore_patterns:
-    - pattern: "^HTTP GET /health"
-      description: "Health check endpoints"
-    - pattern: "^HTTP.*analytics"
-      description: "Analytics requests"
+    - pattern: "^resourceFetch$"
+      description: "Per-resource timing spans from document load"
+
+# Exclude fetch requests by URL instead of by span name
+# (applies to the fetch instrumentation only, not XHR)
+http:
+  ignore_outgoing_urls:
+    - "/health"
+    - "analytics"
 ```
 
 Then load it:
@@ -279,13 +284,13 @@ Initialize OpenTelemetry for the browser.
 - `enableFetch` (boolean, optional) - Enable fetch instrumentation (default: true)
 - `enableXhr` (boolean, optional) - Enable XMLHttpRequest instrumentation (default: true)
 
-**Returns:** `Promise<WebTracerProvider>`
+**Returns:** `Promise<TracerProvider>` (from `@opentelemetry/sdk-trace`, OpenTelemetry SDK 3)
 
 ### `getSdkInstance()`
 
 Get the current SDK instance.
 
-**Returns:** `WebTracerProvider | null`
+**Returns:** `TracerProvider | null`
 
 ### `shutdownSdk()`
 

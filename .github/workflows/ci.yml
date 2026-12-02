@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [20, 22, 24]
+        node-version: [22, 24]
 
     steps:
       - name: Checkout code
@@ -56,15 +56,15 @@ jobs:
       - name: Unit tests with coverage
         run: pnpm test:coverage
 
-      - name: Upload coverage to Codecov (Node 20 only)
-        if: matrix.node-version == 20
+      - name: Upload coverage to Codecov (Node 22 only)
+        if: matrix.node-version == 22
         uses: codecov/codecov-action@v7
         with:
           files: ./packages/*/target/coverage/coverage-final.json
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  # Integration tests - on the supported floor (20) and atrim's runtime (24)
+  # Integration tests - on the supported floor (22, OpenTelemetry SDK 3 needs >=22.15) and atrim's runtime (24)
   integration:
     name: Integration Tests (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
@@ -73,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [20, 24]
+        node-version: [22, 24]
 
     steps:
       - name: Checkout code
@@ -115,10 +115,10 @@ jobs:
         with:
           version: ${{ env.PNPM_VERSION }}
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 22
           cache: ${{ github.actor != 'dependabot[bot]' && 'pnpm' || '' }}
 
       - name: Install dependencies

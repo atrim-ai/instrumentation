@@ -1,17 +1,21 @@
 /**
  * SDK Initializer for Browser
  *
- * Initializes the OpenTelemetry WebTracerProvider with:
+ * Initializes an OpenTelemetry (SDK 3) TracerProvider for the browser with:
  * - Auto-instrumentation (fetch, XHR, document load, user interactions)
  * - Pattern-based span filtering
  * - OTLP HTTP export
  */
 
-import { WebTracerProvider, StackContextManager } from '@opentelemetry/sdk-trace-web'
-import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { SimpleSpanProcessor, StackContextManager, TracerProvider } from '@opentelemetry/sdk-trace'
+import {
+  CompositePropagator,
+  W3CBaggagePropagator,
+  W3CTraceContextPropagator
+} from '@opentelemetry/core'
 import { registerInstrumentations } from '@opentelemetry/instrumentation'
 import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web'
-import type { ContextManager } from '@opentelemetry/api'
+import { context, propagation, trace, type ContextManager } from '@opentelemetry/api'
 import type { InstrumentationConfig, InstrumentationConfigInput } from './instrumentation-schema.js'
 import { initializePatternMatcher } from './pattern-matcher.js'
 import { loadConfig, loadConfigFromInline } from '../services/config-loader.js'
@@ -136,7 +140,7 @@ export interface SdkInitializationOptions {
 }
 
 // Singleton instance
-let sdkInstance: WebTracerProvider | null = null
+let sdkInstance: TracerProvider | null = null
 
 /**
  * Build trace context propagation URL patterns
@@ -277,7 +281,7 @@ async function createContextManager(useZoneContext: boolean): Promise<ContextMan
  * Initialize the OpenTelemetry SDK for browser
  *
  * @param options - SDK initialization options
- * @returns WebTracerProvider instance
+ * @returns TracerProvider instance
  * @throws {Error} If initialization fails
  *
  * @example
@@ -288,7 +292,7 @@ async function createContextManager(useZoneContext: boolean): Promise<ContextMan
  * })
  * ```
  */
-export async function initializeSdk(options: SdkInitializationOptions): Promise<WebTracerProvider> {
+export async function initializeSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
   if (sdkInstance) {
     return sdkInstance
   }
@@ -364,17 +368,17 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
     }
 
     // 2. OTLP export (SimpleSpanProcessor for browser - no batching)
-    spanProcessors.push(new SimpleSpanProcessor(exporter))
+    spanProcessors.push(new SimpleSpanProcessor({ exporter }))
 
-    // Create WebTracerProvider with processors
+    // Create the tracer provider with processors
     // Note: Resource configuration will be handled via environment or programmatically
-    const provider = new WebTracerProvider({
+    const provider = new TracerProvider({
       spanProcessors
     })
 
     // Note: Resource attributes (service name, version) should be set via:
     // 1. OTEL_RESOURCE_ATTRIBUTES environment variable
-    // 2. Custom Resource passed to WebTracerProvider
+    // 2. Custom Resource passed to TracerProvider
     // 3. Collector configuration
     // For now, serviceName is used primarily for logging/debugging
 
@@ -385,10 +389,17 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
       options.useZoneContext ?? false
     )
 
-    // Register the provider
-    provider.register({
-      contextManager
-    })
+    // Register globally. SDK 3's TracerProvider has no register(); this does what SDK 2's
+    // WebTracerProvider.register({ contextManager }) did: the global tracer provider, the
+    // default W3C trace-context + baggage propagator, and the enabled context manager.
+    trace.setGlobalTracerProvider(provider)
+    propagation.setGlobalPropagator(
+      new CompositePropagator({
+        propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()]
+      })
+    )
+    contextManager.enable()
+    context.setGlobalContextManager(contextManager)
 
     // Register auto-instrumentations
     registerInstrumentations({
@@ -425,9 +436,9 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
 /**
  * Get the current SDK instance
  *
- * @returns WebTracerProvider instance or null if not initialized
+ * @returns TracerProvider instance or null if not initialized
  */
-export function getSdkInstance(): WebTracerProvider | null {
+export function getSdkInstance(): TracerProvider | null {
   return sdkInstance
 }
 

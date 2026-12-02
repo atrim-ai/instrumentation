@@ -129,9 +129,10 @@ export function annotateHttpRequest(
 ): void {
   const attrs: Record<string, string | number> = {}
 
-  if (options.method) attrs['http.method'] = options.method
-  if (options.url) attrs['http.url'] = options.url
-  if (options.statusCode) attrs['http.status_code'] = options.statusCode
+  // Current HTTP semantic-convention names, matching the fetch / XHR auto-instrumentation
+  if (options.method) attrs['http.request.method'] = options.method
+  if (options.url) attrs['url.full'] = options.url
+  if (options.statusCode) attrs['http.response.status_code'] = options.statusCode
   if (options.responseTime) attrs['http.response_time_ms'] = options.responseTime
   if (options.requestSize) attrs['http.request.body.size'] = options.requestSize
   if (options.responseSize) attrs['http.response.body.size'] = options.responseSize

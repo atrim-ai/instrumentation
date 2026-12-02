@@ -100,6 +100,27 @@ describe('Span Helpers', () => {
   })
 
   describe('annotateHttpRequest', () => {
+    it('writes the current HTTP semantic-convention names (matching fetch / XHR auto-instrumentation)', () => {
+      const written: Record<string, unknown> = {}
+      const recorder = { setAttribute: (k: string, v: unknown) => ((written[k] = v), recorder) }
+      annotateHttpRequest(recorder as any, {
+        method: 'GET',
+        url: 'https://api.example.com/users',
+        statusCode: 200,
+        responseTime: 150,
+        requestSize: 1024,
+        responseSize: 2048
+      })
+      expect(written).toEqual({
+        'http.request.method': 'GET',
+        'url.full': 'https://api.example.com/users',
+        'http.response.status_code': 200,
+        'http.response_time_ms': 150,
+        'http.request.body.size': 1024,
+        'http.response.body.size': 2048
+      })
+    })
+
     it('should annotate HTTP request with all fields', () => {
       annotateHttpRequest(span, {
         method: 'GET',

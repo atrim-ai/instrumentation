@@ -4,7 +4,7 @@
  * Main initialization functions for browser instrumentation
  */
 
-import type { WebTracerProvider } from '@opentelemetry/sdk-trace-web'
+import type { TracerProvider } from '@opentelemetry/sdk-trace'
 import { initializeSdk, type SdkInitializationOptions } from './core/sdk-initializer.js'
 
 /**
@@ -14,7 +14,7 @@ import { initializeSdk, type SdkInitializationOptions } from './core/sdk-initial
  * Call this function once at application startup, before any other code runs.
  *
  * @param options - Initialization options
- * @returns WebTracerProvider instance
+ * @returns TracerProvider instance (OpenTelemetry SDK 3)
  * @throws {Error} If initialization fails
  *
  * @example
@@ -46,6 +46,6 @@ import { initializeSdk, type SdkInitializationOptions } from './core/sdk-initial
  */
 export async function initializeInstrumentation(
   options: SdkInitializationOptions
-): Promise<WebTracerProvider> {
+): Promise<TracerProvider> {
   return await initializeSdk(options)
 }
