@@ -1,4 +1,4 @@
-import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace-base'
+import type { ReadableSpan, SpanExporter } from '@opentelemetry/sdk-trace'
 import { ExportResultCode } from '@opentelemetry/core'
 import type { ExportResult } from '@opentelemetry/core'
 import { JsonTraceSerializer } from '@opentelemetry/otlp-transformer'
@@ -13,14 +13,16 @@ import { WebSocketTransport } from './websocket-transport.js'
  * @example
  * ```typescript
  * import { WebSocketTraceExporter } from '@atrim/otel-ws-exporter'
- * import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+ * import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace'
  *
  * const exporter = new WebSocketTraceExporter({
  *   url: 'wss://ui.atrim.ai/ws/traces',
  *   tenantId: 'my-tenant-123'
  * })
  *
- * provider.addSpanProcessor(new SimpleSpanProcessor(exporter))
+ * const provider = new TracerProvider({
+ *   spanProcessors: [new SimpleSpanProcessor({ exporter })]
+ * })
  * ```
  */
 export class WebSocketTraceExporter implements SpanExporter {

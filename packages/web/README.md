@@ -279,13 +279,13 @@ Initialize OpenTelemetry for the browser.
 - `enableFetch` (boolean, optional) - Enable fetch instrumentation (default: true)
 - `enableXhr` (boolean, optional) - Enable XMLHttpRequest instrumentation (default: true)
 
-**Returns:** `Promise<WebTracerProvider>`
+**Returns:** `Promise<TracerProvider>` (from `@opentelemetry/sdk-trace`, OpenTelemetry SDK 3)
 
 ### `getSdkInstance()`
 
 Get the current SDK instance.
 
-**Returns:** `WebTracerProvider | null`
+**Returns:** `TracerProvider | null`
 
 ### `shutdownSdk()`
 

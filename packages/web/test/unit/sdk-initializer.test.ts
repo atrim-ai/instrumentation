@@ -16,7 +16,7 @@ describe('SDK Initializer', () => {
   })
 
   describe('initializeSdk', () => {
-    it('should initialize WebTracerProvider with minimal config', async () => {
+    it('should initialize the tracer provider with minimal config', async () => {
       const provider = await initializeSdk({
         serviceName: 'test-service'
       })

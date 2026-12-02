@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { ExportResultCode } from '@opentelemetry/core'
-import type { ReadableSpan } from '@opentelemetry/sdk-trace-base'
+import type { ReadableSpan } from '@opentelemetry/sdk-trace'
 import { WebSocketTraceExporter } from '../../src/websocket-trace-exporter.js'
 import { WebSocketTransport } from '../../src/websocket-transport.js'
 

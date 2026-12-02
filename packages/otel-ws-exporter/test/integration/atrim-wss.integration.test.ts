@@ -15,7 +15,7 @@
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { WebSocketTraceExporter } from '../../src/websocket-trace-exporter.js'
-import { BasicTracerProvider, SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
+import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions'
 import { SpanStatusCode, context, trace, type Tracer } from '@opentelemetry/api'
@@ -29,7 +29,7 @@ const API_KEY = process.env.ATRIM_API_KEY || 'atrim_internal_tenant_000000000002
 const skipIfNoEndpoint = process.env.SKIP_WSS_TESTS === 'true'
 
 describe.skipIf(skipIfNoEndpoint)('Atrim WebSocket Integration', () => {
-  let provider: BasicTracerProvider
+  let provider: TracerProvider
   let exporter: WebSocketTraceExporter
   let tracer: Tracer
 
@@ -53,13 +53,13 @@ describe.skipIf(skipIfNoEndpoint)('Atrim WebSocket Integration', () => {
     })
 
     // Create provider with test resource and span processor (v2.x API)
-    provider = new BasicTracerProvider({
+    provider = new TracerProvider({
       resource: resourceFromAttributes({
         [ATTR_SERVICE_NAME]: 'otel-ws-exporter-integration-test',
         'deployment.environment': 'test',
         'test.run.id': `test-${Date.now()}`
       }),
-      spanProcessors: [new SimpleSpanProcessor(exporter)]
+      spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
     // Get tracer directly from provider (v2.x API - no register())
