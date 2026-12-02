@@ -8,7 +8,6 @@ A pnpm + turbo monorepo of OpenTelemetry packages for the browser, released with
 |---|---|---|
 | `packages/web` → `@atrim/instrument-web` | yes | Browser SDK setup: `initializeInstrumentation()`, OTLP exporter, pattern-based span filtering, remote config loading |
 | `packages/otel-ws-exporter` → `@atrim/otel-ws-exporter` | yes | OTLP span exporter over WebSocket |
-| `packages/core` → `@atrim/instrument-core` | no (`private`) | Shared, Effect-free config schema (Zod), pattern matcher and logger, bundled into `web` by tsup (`noExternal`) |
 
 `examples/web-react` and `examples/web-vanilla` are workspace apps built against the local `web`.
 
@@ -20,8 +19,10 @@ A pnpm + turbo monorepo of OpenTelemetry packages for the browser, released with
   (`packages/web/src/services/config-loader.ts`) and error classes (`packages/web/src/errors.ts`)
   are the only Effect code in the repo. HTTP comes from `effect/http`; there is no
   `@effect/platform` in an Effect 4 install.
-- `core` must stay Effect-free: it is bundled into `web`, and any Effect import there ships in
-  `web`'s bundle.
+- The config schema (Zod) lives in `packages/web/src/core/instrumentation-schema.ts` and the
+  pattern matcher in `packages/web/src/core/pattern-matcher.ts`. `zod` is a runtime dependency of
+  `web` because the exported config types are Zod-inferred: `InstrumentationConfig` is the
+  validated output, `InstrumentationConfigInput` what callers pass (defaulted fields optional).
 - Check every Effect API against the installed source (`packages/web/node_modules/effect/src`,
   and `effect/ai-docs/`), not memory. Effect 4 renamed or removed a lot of Effect 3
   (`Context.Tag` → `Context.Service`, `Effect.cachedFunction` → `Cache`, `TimeoutException` →

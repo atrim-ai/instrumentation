@@ -1,5 +1,30 @@
 # @atrim/instrument-web
 
+## 0.9.1
+
+### Patch Changes
+
+- 7169e46: Move to zod 4 (`zod ^4.6.6`). zod 3, and zod 4 below 4.6.6, are affected by GHSA-mrhx-c7xc-m3w5 (high: memory exhaustion while validating oversized constrained collections). The config schema's defaults are unchanged: nested sections that default to `{}` use zod 4's `.prefault({})`, which, like zod 3's `.default({})`, fills in their inner defaults. The accept/reject set is unchanged with one exception: non-finite numbers (YAML `.inf`, `-.inf`) are now rejected. A `ConfigValidationError`'s `cause` is a zod 4 `ZodError`, so its issue codes and message text follow zod 4 (for example `invalid_value` instead of `invalid_enum_value`); the error's own `message` is unchanged.
+
+  An app that does not already use zod 4 bundles about 19 kB (gzip) more than zod 3.
+
+## 0.9.0
+
+### Minor Changes
+
+- 168d4dc: Move `@atrim/instrument-web` to Effect 4 (`effect ^4.1.7`) and drop its `@effect/platform` dependency, so an app on Effect 4 bundles one copy of Effect instead of two.
+  - `@atrim/instrument-web` (breaking, hence the minor bump at 0.x): the export names are unchanged, and two things change with the Effect major:
+    - `WebConfigLoaderLive` is now an Effect 4 `Layer`, and the exported error classes (`ConfigError`, `ConfigUrlError`, `ConfigValidationError`, `ConfigFileError`, `InitializationError`, `ExportError`, `ShutdownError`) extend Effect 4's `Data.TaggedError`. They do not work inside an Effect 3 program.
+    - A config-load failure is now the tagged error itself, not an Effect 3 `FiberFailure` wrapper. `loadConfig` / `loadConfigFromInline` reject with it, so `instanceof ConfigValidationError` (and the others) works; its `message` is unchanged, but its `name` is now `<Tag>` instead of `(FiberFailure) <Tag>`, and any text that embeds it changes accordingly (for example `initializeInstrumentation`'s `Failed to initialize OpenTelemetry SDK: …` error).
+
+### Patch Changes
+
+- 7ebda39: Fix the published type declarations: `index.d.ts` re-exported `InstrumentationConfig`, `PatternConfig`, `PatternMatcher` and the pattern helpers from `@atrim/instrument-core`, a private package that was never published, so consumers saw a "Cannot find module" error, or silently got `any` with `skipLibCheck`. The private core package is folded into `@atrim/instrument-web`, and the declarations are now self-contained.
+
+  `zod` becomes a runtime dependency (`^3.22.0`): the config types are Zod-inferred, and `zod` used to be copied into the bundle. An app whose own `zod` satisfies `^3.22.0` now shares one copy.
+
+  The `config` option of `initializeInstrumentation` now takes the new `InstrumentationConfigInput` type (the schema's input), so a config may omit fields the schema defaults, such as `instrumentation.logging`. `InstrumentationConfig` stays the validated output type.
+
 ## 0.8.0
 
 ### Minor Changes
