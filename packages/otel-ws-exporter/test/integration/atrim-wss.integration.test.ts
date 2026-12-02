@@ -52,7 +52,7 @@ describe.skipIf(skipIfNoEndpoint)('Atrim WebSocket Integration', () => {
       }
     })
 
-    // Create provider with test resource and span processor (v2.x API)
+    // Create provider with test resource and span processor (SDK 3 API)
     provider = new TracerProvider({
       resource: resourceFromAttributes({
         [ATTR_SERVICE_NAME]: 'otel-ws-exporter-integration-test',
@@ -62,7 +62,7 @@ describe.skipIf(skipIfNoEndpoint)('Atrim WebSocket Integration', () => {
       spanProcessors: [new SimpleSpanProcessor({ exporter })]
     })
 
-    // Get tracer directly from provider (v2.x API - no register())
+    // Get tracer directly from provider (SDK 3 API - no register())
     tracer = provider.getTracer('test-tracer', '1.0.0')
 
     // Wait a bit for connection to establish

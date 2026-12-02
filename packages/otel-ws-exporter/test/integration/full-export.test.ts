@@ -74,7 +74,7 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'integration-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API - no register())
+    // Create a real tracer provider (SDK 3 API - no register())
     const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'test-service' }),
       spanProcessors: [new SimpleSpanProcessor({ exporter })]
@@ -114,7 +114,7 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       }
     })
 
-    // Create a real tracer provider (v2.x API)
+    // Create a real tracer provider (SDK 3 API)
     const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'reconnect-service' }),
       spanProcessors: [new SimpleSpanProcessor({ exporter })]
@@ -161,7 +161,7 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       }
     })
 
-    // Create a real tracer provider (v2.x API)
+    // Create a real tracer provider (SDK 3 API)
     const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'no-handshake-service' }),
       spanProcessors: [new SimpleSpanProcessor({ exporter })]
@@ -186,7 +186,7 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'batch-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API)
+    // Create a real tracer provider (SDK 3 API)
     const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'batch-service' }),
       spanProcessors: [new SimpleSpanProcessor({ exporter })]
@@ -224,7 +224,7 @@ describe.skipIf(skipTests)('WebSocket Trace Exporter Integration', () => {
       tenantId: 'shutdown-test-tenant'
     })
 
-    // Create a real tracer provider (v2.x API)
+    // Create a real tracer provider (SDK 3 API)
     const provider = new TracerProvider({
       resource: resourceFromAttributes({ 'service.name': 'shutdown-service' }),
       spanProcessors: [new SimpleSpanProcessor({ exporter })]

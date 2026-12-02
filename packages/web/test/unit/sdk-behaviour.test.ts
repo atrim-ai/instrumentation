@@ -97,9 +97,11 @@ describe('initializeSdk (export)', () => {
 })
 
 describe('shutdownSdk', () => {
-  it('clears the singleton', async () => {
+  it('flushes a span ended just before shutdown and clears the singleton', async () => {
     expect(getSdkInstance()).not.toBeNull()
+    trace.getTracer('behaviour').startSpan('flushed-at-shutdown').end()
     await shutdownSdk()
+    expect(received.some((r) => r.body.includes('flushed-at-shutdown'))).toBe(true)
     expect(getSdkInstance()).toBeNull()
   })
 })

@@ -153,17 +153,21 @@ instrumentation:
   instrument_patterns:
     - pattern: "^documentLoad"
       description: "Page load metrics"
-    - pattern: "^HTTP (GET|POST)"
-      description: "API requests"
+    - pattern: "^(GET|POST)$"
+      description: "fetch / XHR requests (span name is the HTTP method)"
     - pattern: "^click"
       description: "User clicks"
 
-  # Ignore these patterns
+  # Ignore these patterns (matched against span names, which carry no URL)
   ignore_patterns:
-    - pattern: "^HTTP GET /health"
-      description: "Health check endpoints"
-    - pattern: "^HTTP.*analytics"
-      description: "Analytics requests"
+    - pattern: "^resourceFetch$"
+      description: "Per-resource timing spans from document load"
+
+# Exclude requests by URL instead of by span name
+http:
+  ignore_outgoing_urls:
+    - "/health"
+    - "analytics"
 ```
 
 Then load it:

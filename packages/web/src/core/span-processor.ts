@@ -20,9 +20,9 @@ import { shouldInstrumentSpan } from './pattern-matcher.js'
  * instrumentation:
  *   instrument_patterns:
  *     - pattern: "^documentLoad"
- *     - pattern: "^HTTP (GET|POST)"
+ *     - pattern: "^(GET|POST)$"
  *   ignore_patterns:
- *     - pattern: "^HTTP GET /health"
+ *     - pattern: "^resourceFetch$"
  * ```
  */
 export class PatternSpanProcessor implements SpanProcessor {
