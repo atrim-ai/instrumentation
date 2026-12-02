@@ -12,8 +12,8 @@ import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-base'
 import { registerInstrumentations } from '@opentelemetry/instrumentation'
 import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web'
 import type { ContextManager } from '@opentelemetry/api'
-import type { InstrumentationConfig } from '@atrim/instrument-core'
-import { initializePatternMatcher } from '@atrim/instrument-core'
+import type { InstrumentationConfig, InstrumentationConfigInput } from './instrumentation-schema.js'
+import { initializePatternMatcher } from './pattern-matcher.js'
 import { loadConfig, loadConfigFromInline } from '../services/config-loader.js'
 import { createOtlpExporter, type OtlpExporterOptions } from './exporter-factory.js'
 import { PatternSpanProcessor } from './span-processor.js'
@@ -46,7 +46,7 @@ export interface SdkInitializationOptions {
   /**
    * Inline configuration object (takes precedence over file/URL)
    */
-  config?: InstrumentationConfig
+  config?: InstrumentationConfigInput
 
   /**
    * OTLP endpoint URL
