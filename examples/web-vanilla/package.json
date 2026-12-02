@@ -1,6 +1,6 @@
 {
   "name": "web-vanilla-example",
-  "version": "0.5.5",
+  "version": "0.5.7",
   "private": true,
   "type": "module",
   "description": "Vanilla JS example for @atrim/instrument-web",
