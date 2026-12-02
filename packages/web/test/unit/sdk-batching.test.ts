@@ -24,6 +24,7 @@ afterEach(async () => {
   await shutdownSdk()
   await server.close()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 it('exports every span of a burst, about a second later and without a flush', async () => {
@@ -48,4 +49,19 @@ it('shutdown resolves and closes the exporter when the collector refuses the spa
   await expect(shutdownSdk()).resolves.toBeUndefined()
   expect(server.names()).toEqual(['refused'])
   expect(exporterShutdown).toHaveBeenCalledTimes(1)
+})
+
+it('a flush of a full queue arrives in full', async () => {
+  await start({ responseDelayMs: 100 })
+  for (let i = 0; i < 2000; i++) trace.getTracer('batching').startSpan(`queued-${i}`).end()
+  await shutdownSdk()
+  expect(server.spans).toHaveLength(2000)
+})
+
+it('a global named Zone that is not Zone.js does not break span.end()', async () => {
+  vi.stubGlobal('Zone', document.createElement('div'))
+  await start({})
+  trace.getTracer('batching').startSpan('kept').end()
+  await shutdownSdk()
+  expect(server.names()).toEqual(['kept'])
 })

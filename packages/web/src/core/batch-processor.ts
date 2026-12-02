@@ -18,7 +18,7 @@ export class BrowserBatchProcessor extends BatchSpanProcessor {
       // Bounds what a crashed tab loses
       scheduledDelayMillis: 1000,
       // Browsers let a closing page finish only about 60 KB of requests (fetch keepalive), and
-      // a span is about 1.3 KB. One larger batch would be lost whole.
+      // a page-load span is about 1.3 KB. One larger batch would be lost whole.
       maxExportBatchSize: 20
     })
   }
@@ -28,8 +28,9 @@ export class BrowserBatchProcessor extends BatchSpanProcessor {
    * of the click and stretch its span by the delay (useZoneContext)
    */
   override onEnd(span: ReadableSpan): void {
-    const { Zone } = globalThis as { Zone?: { root: { run(callback: () => void): void } } }
-    if (Zone) {
+    // A page element with the id "Zone" is also a global, hence the function check
+    const { Zone } = globalThis as { Zone?: { root?: { run?: (callback: () => void) => void } } }
+    if (typeof Zone?.root?.run === 'function') {
       Zone.root.run(() => super.onEnd(span))
     } else {
       super.onEnd(span)

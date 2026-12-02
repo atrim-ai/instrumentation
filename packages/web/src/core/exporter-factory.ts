@@ -48,7 +48,10 @@ export function createOtlpExporter(options: OtlpExporterOptions = {}): OTLPTrace
   return new OTLPTraceExporter({
     url: endpoint,
     headers: options.headers || {},
-    timeoutMillis: options.timeout || 10000
+    timeoutMillis: options.timeout || 10000,
+    // A flush sends every queued batch at once: up to 2048 spans, 20 per batch. The default
+    // of 30 refuses the rest.
+    concurrencyLimit: 110
   })
 }
 
