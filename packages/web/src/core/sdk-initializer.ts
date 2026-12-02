@@ -13,6 +13,7 @@ import {
   W3CBaggagePropagator,
   W3CTraceContextPropagator
 } from '@opentelemetry/core'
+import { defaultResource, resourceFromAttributes } from '@opentelemetry/resources'
 import { registerInstrumentations } from '@opentelemetry/instrumentation'
 import { getWebAutoInstrumentations } from '@opentelemetry/auto-instrumentations-web'
 import { context, propagation, trace, type ContextManager } from '@opentelemetry/api'
@@ -140,7 +141,53 @@ export interface SdkInitializationOptions {
 }
 
 // Singleton instance
-let sdkInstance: TracerProvider | null = null
+interface SdkInstance {
+  readonly provider: TracerProvider
+  /** Undoes the global registrations this instance made; calling it again does nothing */
+  readonly release: () => void
+}
+
+let current: SdkInstance | null = null
+
+/**
+ * initializeSdk and shutdownSdk run one at a time, in call order, so the last call decides
+ * the outcome: init, shutdown, init (React StrictMode) ends initialized.
+ */
+let lastOperation: Promise<unknown> = Promise.resolve()
+
+function inCallOrder<T>(operation: () => Promise<T>): Promise<T> {
+  const result = lastOperation.then(operation)
+  lastOperation = result.catch(() => {})
+  return result
+}
+
+/**
+ * Register the OpenTelemetry globals, as SDK 2's WebTracerProvider.register({ contextManager })
+ * did: the tracer provider, the W3C trace-context + baggage propagator and the enabled context
+ * manager. `undo` collects the reversal of each registration that took effect. A global the
+ * host app registered first stays in place, and is not ours to remove.
+ */
+function registerGlobals(
+  provider: TracerProvider,
+  contextManager: ContextManager,
+  undo: Array<() => void>
+): void {
+  if (trace.setGlobalTracerProvider(provider)) {
+    undo.push(() => trace.disable())
+  }
+  const propagator = new CompositePropagator({
+    propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()]
+  })
+  if (propagation.setGlobalPropagator(propagator)) {
+    undo.push(() => propagation.disable())
+  }
+  contextManager.enable()
+  if (context.setGlobalContextManager(contextManager)) {
+    undo.push(() => context.disable())
+  } else {
+    contextManager.disable()
+  }
+}
 
 /**
  * Build trace context propagation URL patterns
@@ -292,9 +339,14 @@ async function createContextManager(useZoneContext: boolean): Promise<ContextMan
  * })
  * ```
  */
-export async function initializeSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
-  if (sdkInstance) {
-    return sdkInstance
+export function initializeSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
+  return inCallOrder(async () => current?.provider ?? createSdk(options))
+}
+
+async function createSdk(options: SdkInitializationOptions): Promise<TracerProvider> {
+  const undo: Array<() => void> = []
+  const release = () => {
+    for (const step of undo.splice(0).reverse()) step()
   }
 
   try {
@@ -314,7 +366,7 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
       initializePatternMatcher(config)
     }
 
-    // Build HTTP URL ignore patterns for fetch instrumentation
+    // Build HTTP URL ignore patterns for the fetch and XHR instrumentations
     // Start with fail-safe defaults to prevent self-instrumentation loops
     const ignoreUrls: RegExp[] = [
       // Always ignore standard OTLP endpoints (prevents infinite loops)
@@ -359,28 +411,19 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
     }
     const exporter = createOtlpExporter(exporterOptions)
 
-    // Build span processors array
-    const spanProcessors = []
+    // OTLP export (SimpleSpanProcessor for browser - no batching), behind the pattern
+    // filter when a config provides patterns
+    const exportProcessor = new SimpleSpanProcessor({ exporter })
 
-    // 1. Pattern-based filtering (if config available)
-    if (config) {
-      spanProcessors.push(new PatternSpanProcessor())
-    }
-
-    // 2. OTLP export (SimpleSpanProcessor for browser - no batching)
-    spanProcessors.push(new SimpleSpanProcessor({ exporter }))
-
-    // Create the tracer provider with processors
-    // Note: Resource configuration will be handled via environment or programmatically
     const provider = new TracerProvider({
-      spanProcessors
+      resource: defaultResource().merge(
+        resourceFromAttributes({
+          ...(options.serviceName ? { 'service.name': options.serviceName } : {}),
+          ...(options.serviceVersion ? { 'service.version': options.serviceVersion } : {})
+        })
+      ),
+      spanProcessors: [config ? new PatternSpanProcessor(exportProcessor) : exportProcessor]
     })
-
-    // Note: Resource attributes (service name, version) should be set via:
-    // 1. OTEL_RESOURCE_ATTRIBUTES environment variable
-    // 2. Custom Resource passed to TracerProvider
-    // 3. Collector configuration
-    // For now, serviceName is used primarily for logging/debugging
 
     // Create context manager based on options
     // Default: StackContextManager (lightweight, no side effects)
@@ -389,20 +432,10 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
       options.useZoneContext ?? false
     )
 
-    // Register globally. SDK 3's TracerProvider has no register(); this does what SDK 2's
-    // WebTracerProvider.register({ contextManager }) did: the global tracer provider, the
-    // default W3C trace-context + baggage propagator, and the enabled context manager.
-    trace.setGlobalTracerProvider(provider)
-    propagation.setGlobalPropagator(
-      new CompositePropagator({
-        propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()]
-      })
-    )
-    contextManager.enable()
-    context.setGlobalContextManager(contextManager)
+    registerGlobals(provider, contextManager, undo)
 
     // Register auto-instrumentations
-    registerInstrumentations({
+    const unregisterInstrumentations = registerInstrumentations({
       instrumentations: [
         getWebAutoInstrumentations({
           '@opentelemetry/instrumentation-document-load': {
@@ -420,15 +453,19 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
           },
           '@opentelemetry/instrumentation-xml-http-request': {
             enabled: options.enableXhr ?? true,
-            propagateTraceHeaderCorsUrls: propagateTraceUrls // Controlled by config/API
+            propagateTraceHeaderCorsUrls: propagateTraceUrls, // Controlled by config/API
+            ignoreUrls
           }
         })
       ]
     })
 
-    sdkInstance = provider
+    undo.push(unregisterInstrumentations)
+
+    current = { provider, release }
     return provider
   } catch (error) {
+    release()
     throw new Error(`Failed to initialize OpenTelemetry SDK: ${error}`)
   }
 }
@@ -439,26 +476,35 @@ export async function initializeSdk(options: SdkInitializationOptions): Promise<
  * @returns TracerProvider instance or null if not initialized
  */
 export function getSdkInstance(): TracerProvider | null {
-  return sdkInstance
+  return current?.provider ?? null
 }
 
 /**
  * Shutdown the SDK gracefully
  *
- * Flushes pending spans and releases resources
+ * Flushes pending spans, disables the auto-instrumentations and removes the OpenTelemetry
+ * globals this SDK registered, so initializeSdk() can be called again. Get tracers again after
+ * re-initializing: one obtained before the shutdown stays bound to the old provider.
  */
-export async function shutdownSdk(): Promise<void> {
-  if (sdkInstance) {
-    await sdkInstance.shutdown()
-    sdkInstance = null
-  }
+export function shutdownSdk(): Promise<void> {
+  return inCallOrder(async () => {
+    if (!current) return
+    const { provider, release } = current
+    current = null
+    try {
+      await provider.shutdown()
+    } finally {
+      release()
+    }
+  })
 }
 
 /**
  * Reset the SDK instance (for testing)
  *
- * Does not shutdown - just clears the singleton
+ * Like shutdownSdk(), but without flushing or shutting down the provider
  */
 export function resetSdk(): void {
-  sdkInstance = null
+  current?.release()
+  current = null
 }
