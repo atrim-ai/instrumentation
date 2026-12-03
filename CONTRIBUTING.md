@@ -61,7 +61,7 @@ Follow conventional commits format:
 feat: add support for custom span processors
 fix: handle YAML parsing errors gracefully
 docs: update configuration examples
-test: add unit tests for the config loader
+test: add unit tests for the WebSocket transport
 ```
 
 ## Project Structure
@@ -75,7 +75,7 @@ packages/
 
 1. **Framework-agnostic public API** - a standard OpenTelemetry `SpanExporter`
 2. **Performance First** - Target <5% overhead
-3. **Security by Default** - Validate all inputs, rate limit remote requests
+3. **Security by Default** - Validate all inputs
 
 ## Testing
 
