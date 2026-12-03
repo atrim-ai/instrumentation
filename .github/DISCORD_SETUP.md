@@ -71,7 +71,6 @@ Welcome! This channel is for getting help with the `@atrim/instrumentation` libr
 **Before posting:**
 - ✅ Check the [documentation](https://github.com/atrim-ai/instrumentation)
 - ✅ Search [existing issues](https://github.com/atrim-ai/instrumentation/issues)
-- ✅ Review [troubleshooting guide](https://github.com/atrim-ai/instrumentation/blob/main/docs/TROUBLESHOOTING.md)
 
 **When asking for help, include:**
 - Node.js version (`node --version`)
@@ -86,7 +85,6 @@ Welcome! This channel is for getting help with the `@atrim/instrumentation` libr
 - 🐛 [Report a Bug](https://github.com/atrim-ai/instrumentation/issues/new)
 - 💡 [Request a Feature](https://github.com/atrim-ai/instrumentation/issues/new)
 - 📦 [npm Package](https://www.npmjs.com/package/@atrim/instrumentation)
-- 📋 [Examples](https://github.com/atrim-ai/instrumentation/tree/main/examples)
 
 ## CI Notifications
 

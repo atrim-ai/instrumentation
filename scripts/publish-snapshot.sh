@@ -35,7 +35,7 @@ fi
 
 # Packages to publish (paths relative to repo root)
 PACKAGES=(
-    "packages/web"
+    "packages/otel-ws-exporter"
 )
 
 echo "=== Step 1: Creating snapshot versions ==="
@@ -75,11 +75,11 @@ done
 echo ""
 echo "=== Step 3: Restoring original versions ==="
 cd "$REPO_ROOT"
-git checkout -- packages/web/package.json
+git checkout -- packages/otel-ws-exporter/package.json
 echo "  Restored all package.json files"
 
 echo ""
 echo "=== Done! ==="
 echo ""
 echo "Install with:"
-echo "  pnpm add @atrim/instrument-web@$TAG"
+echo "  pnpm add @atrim/otel-ws-exporter@$TAG"

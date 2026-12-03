@@ -1,7 +1,7 @@
 {
   "files": [],
   "references": [
-    { "path": "./packages/web" }
+    { "path": "./packages/otel-ws-exporter" }
   ],
   "compilerOptions": {
     "target": "ES2022",

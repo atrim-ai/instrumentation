@@ -2,33 +2,11 @@
 
 ## Project Overview
 
-A pnpm + turbo monorepo of OpenTelemetry packages for the browser, released with changesets.
+A pnpm + turbo monorepo, released with changesets. It holds one published package:
+`packages/otel-ws-exporter` → `@atrim/otel-ws-exporter`, an OTLP span exporter over WebSocket.
 
-| Package | Published | What it is |
-|---|---|---|
-| `packages/web` → `@atrim/instrument-web` | yes | Browser SDK setup: `initializeInstrumentation()`, OTLP exporter, pattern-based span filtering, remote config loading |
-| `packages/otel-ws-exporter` → `@atrim/otel-ws-exporter` | yes | OTLP span exporter over WebSocket |
-
-`examples/web-react` and `examples/web-vanilla` are workspace apps built against the local `web`.
-
-`@atrim/instrument-node` used to live here. It was removed in 2026-12; its published releases remain on npm.
-
-## Effect
-
-- `@atrim/instrument-web` depends on **Effect 4** (`effect ^4.1.7`). Its config loader
-  (`packages/web/src/services/config-loader.ts`) and error classes (`packages/web/src/errors.ts`)
-  are the only Effect code in the repo. HTTP comes from `effect/http`; there is no
-  `@effect/platform` in an Effect 4 install.
-- The config schema (Zod) lives in `packages/web/src/core/instrumentation-schema.ts` and the
-  pattern matcher in `packages/web/src/core/pattern-matcher.ts`. `zod` is a runtime dependency of
-  `web` because the exported config types are Zod-inferred: `InstrumentationConfig` is the
-  validated output, `InstrumentationConfigInput` what callers pass (defaulted fields optional).
-- Check every Effect API against the installed source (`packages/web/node_modules/effect/src`,
-  and `effect/ai-docs/`), not memory. Effect 4 renamed or removed a lot of Effect 3
-  (`Context.Tag` → `Context.Service`, `Effect.cachedFunction` → `Cache`, `TimeoutException` →
-  `Cause.TimeoutError`, `runPromise` rejects with the error itself rather than a `FiberFailure`).
-- Use Effect for async work, typed errors (`Data.TaggedError`) and services; keep the public API
-  Promise-based (`loadConfig`, `initializeInstrumentation`) so non-Effect apps can use it.
+`@atrim/instrument-node` and `@atrim/instrument-web` used to live here. They were removed in
+2026-12 (atrim uses the standard OpenTelemetry packages); their published releases remain on npm.
 
 ## Commands
 
@@ -39,12 +17,12 @@ pnpm typecheck
 pnpm lint
 pnpm test             # unit tests
 pnpm test:integration # otel-ws-exporter integration tests
-pnpm format:check     # prettier, packages/**/*.ts and examples/**/*.ts
+pnpm format:check     # prettier, packages/**/*.ts
 pnpm changeset        # describe a release-worthy change
 ```
 
 The pre-commit hook runs `format:check`, `typecheck` and `lint`. CI runs unit tests with
-coverage; `web` enforces an 80% threshold on lines, functions, branches and statements.
+coverage; `otel-ws-exporter` enforces its thresholds in `vitest.config.ts`.
 
 ## Conventions
 
@@ -52,8 +30,6 @@ coverage; `web` enforces an 80% threshold on lines, functions, branches and stat
 - Release: merging a PR with a changeset makes the Release workflow open a "version packages" PR;
   merging that PR publishes to npm. Publishing is outward-facing; only merge the version PR when
   asked to.
-- Config schema changes must keep the accept/reject set: a config file that validated before must
-  still validate (the `effect:` block is accepted and ignored for that reason).
 
 ## AI Assistant Workflow Guidelines
 
@@ -119,15 +95,3 @@ User: yes, please commit
 - Always wait for explicit user confirmation
 
 **Analysis documents:** Files in `./tmp/[DATE]/` are for analysis only and should NEVER be committed to git. These are temporary working documents for discussion with the user.
-
-## Gotchas and Common Issues
-
-### Pattern Escaping
-YAML requires double backslashes for regex escape sequences:
-```yaml
-# Correct
-pattern: "^app\\."
-
-# Incorrect (will not match)
-pattern: "^app."
-```

@@ -25,7 +25,7 @@ pnpm build
 ```bash
 # Build
 pnpm build                    # All packages
-pnpm --filter @atrim/instrument-web build
+pnpm --filter @atrim/otel-ws-exporter build
 
 # Test
 pnpm test                     # Unit tests
@@ -42,9 +42,7 @@ pnpm format
 ```
 atrim-instrumentation/
 ├── packages/
-│   ├── otel-ws-exporter/  # @atrim/otel-ws-exporter
-│   └── web/               # @atrim/instrument-web
-├── examples/         # Example applications
+│   └── otel-ws-exporter/  # @atrim/otel-ws-exporter
 ├── docs/             # Documentation
 └── turbo.json        # Turborepo config
 ```
@@ -54,8 +52,7 @@ atrim-instrumentation/
 ### Dev Versions
 
 ```bash
-pnpm publish:dev:web  # @atrim/instrument-web@dev
-pnpm publish:dev      # All snapshot packages (scripts/publish-snapshot.sh)
+pnpm publish:dev      # Snapshot of @atrim/otel-ws-exporter (scripts/publish-snapshot.sh)
 ```
 
 ### Production Releases

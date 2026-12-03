@@ -202,23 +202,6 @@ The exporter sends traces in Atrim's WebSocket message format:
 }
 ```
 
-## Integration with @atrim/instrument-web
-
-The exporter works seamlessly with `@atrim/instrument-web`:
-
-```typescript
-import { initializeSdk } from '@atrim/instrument-web'
-import { WebSocketTraceExporter } from '@atrim/otel-ws-exporter'
-
-await initializeSdk({
-  serviceName: 'my-app',
-  exporter: new WebSocketTraceExporter({
-    url: 'wss://ui.atrim.ai/ws/traces',
-    tenantId: 'my-tenant-123'
-  })
-})
-```
-
 ## API Reference
 
 ### Classes
