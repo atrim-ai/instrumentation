@@ -68,16 +68,12 @@ test: add unit tests for the config loader
 
 ```
 packages/
-├── web/               # @atrim/instrument-web (browser SDK, Effect 4 internally)
 └── otel-ws-exporter/  # @atrim/otel-ws-exporter (OTLP over WebSocket)
-examples/
-├── web-react/
-└── web-vanilla/
 ```
 
 ### Key Principles
 
-1. **Framework-agnostic public API** - Promise-based entry points; apps do not need Effect
+1. **Framework-agnostic public API** - a standard OpenTelemetry `SpanExporter`
 2. **Performance First** - Target <5% overhead
 3. **Security by Default** - Validate all inputs, rate limit remote requests
 
@@ -96,7 +92,7 @@ pnpm test:watch
 pnpm test:coverage
 
 # Specific test file
-pnpm --filter @atrim/instrument-web test pattern-matcher
+pnpm --filter @atrim/otel-ws-exporter test websocket
 ```
 
 ### Writing Tests
